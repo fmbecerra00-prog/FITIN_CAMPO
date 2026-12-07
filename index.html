@@ -473,6 +473,16 @@ footer {text-align:center;color:var(--muted);padding:22px}
       <p id="peSpanishStatus" class="status"></p>
     </div>
     <div class="panel">
+      <h2>Diccionario de productos</h2>
+      <p class="muted">Relación entre el nombre de cada producto en TurboFlit y el nombre con el que lo factura el proveedor. Con este diccionario se completa automáticamente la columna «Nombre en español» de la tabla de productos. Podés corregir, agregar o quitar filas y guardar.</p>
+      <details id="peDictDetails"><summary style="cursor:pointer;font-weight:700;padding:6px 0">Ver y editar diccionario</summary>
+        <div class="toolbar"><input id="peDictSearchInput" placeholder="Buscar en el diccionario…" style="max-width:340px"><button type="button" class="secondary" id="peDictAdd">Agregar fila</button><button type="button" id="peDictSave">Guardar diccionario</button></div>
+        <p id="peDictInfo" class="muted"></p>
+        <div id="peDict" class="table-wrap"></div>
+      </details>
+      <p id="peDictStatus" class="status"></p>
+    </div>
+    <div class="panel">
       <h2>Facturas registradas</h2>
       <div id="peInvoices" class="table-wrap"></div>
     </div>
@@ -1214,7 +1224,7 @@ function showTab(id) {
   if(id==="trazabilidad") {renderTraceability();renderAvailabilityOptions();}
   if(id==="reposiciones") renderReplenishmentConfig();
   if(id==="ventas") {renderSalesLines();renderSalesAllocations();renderSalesTable();}
-  if(id==="productosEmbarque") renderProductosEmbarque();
+  if(id==="productosEmbarque") {renderProductosEmbarque();renderPeDict();}
   if(id==="design") {renderTabTitleEditor();renderWidgetEditor();renderColumnWidthTargets();renderColumnWidthEditor();renderLogoEditor();renderLogos();}
 }
 
@@ -3171,7 +3181,54 @@ function peSpanishMap(){
  });
  return map;
 }
-function peSpanishFor(name,auto){const st=peState(),k=peKey(name);if(Object.prototype.hasOwnProperty.call(st.manual,k))return {es:st.manual[k],src:'manual'};const a=auto.get(k);return a?{es:a,src:'pdf'}:{es:'',src:''};}
+
+/* Diccionario de productos: nombre en español (TurboFlit) ⇄ nombre del proveedor */
+const PE_DEFAULT_DICT=[{"es": "Casilla de Operar de Alta Resistencia", "en": "Heavy-Duty Operator Booth"}, {"es": "Poste de Acero Galvanizado", "en": "Galvanized Steel Post"}, {"es": "CTPA40", "en": "CTPA40"}, {"es": "Placa metálica en U 180x500x1700x2", "en": "U-Shaped Metal Plate 180x500x1700x2"}, {"es": "Taco de goma trapezoidal 180x500x1700x5", "en": "Trapezoidal Rubber Block 180x500x1700x5"}, {"es": "Rodillo de filtro", "en": "FILTER ROLL"}, {"es": "Pinza de pinza (hebilla doble de pinza)", "en": "CLAMP CLIP"}, {"es": "Filtro de pantalla F63SC 2", "en": "F63SC"}, {"es": "Puerta 2050 x 850", "en": "Gate 2050 x 850"}, {"es": "Puerta corrediza ciega 2050x850", "en": "Blind Sliding Gate 2050x850"}, {"es": "Panel superior 1000x2000", "en": "ROOF PANEL"}, {"es": "Panel exterior 1996x2000", "en": "EXTERIOR BLIND"}, {"es": "Interior del panel 1600x2000", "en": "INTERNAL PANEL"}, {"es": "Puerta de Panel 2100x2200", "en": "cattle gate"}, {"es": "Motobomba PTG210", "en": "Motor Pump PTG210"}, {"es": "Motobomba SHP80BI", "en": "Motor Pump SHP80BI"}, {"es": "Panel para Corral 2100x1800", "en": "Corral Panel 2100x1800"}, {"es": "Cepo de Alta Resistencia 2200x1700", "en": "cattle head bale"}, {"es": "Puerta para Personal 2200x850", "en": "man gate"}, {"es": "Puerta Corrediza 1350x2200", "en": "sliding gate"}, {"es": "Marco para Manga 850x2100", "en": "cattle race bow"}, {"es": "Solapa", "en": "FLAP"}, {"es": "Panel ciego rampa", "en": "RAMP BLIND PANEL"}, {"es": "SOPORTES TUBULARES 980x200", "en": "TOP SUPPORT TUBE AND FIXED PIPE"}, {"es": "SOPORTES TUBULARES 966x201", "en": "TOP SUPPORT TUBE AND FIXED PIPE"}, {"es": "REMOLQUE", "en": "TRAILER"}, {"es": "Soporte de pileta", "en": "SINK BRACKET"}, {"es": "PILETA", "en": "SINK"}, {"es": "PISO", "en": "BASE PLATE"}, {"es": "Flat fan nozzle 1/4-6540 SS304", "en": "FLAT FAN NOZZLE"}, {"es": "Servicios Despachante", "en": "Customs Broker Services"}, {"es": "Servicios Portuarios", "en": "Port Services"}, {"es": "Flete internacional", "en": "International Freight"}, {"es": "Flete interno", "en": "Domestic Freight"}, {"es": "Servicios comerciales", "en": "Commercial Services"}, {"es": "Acoples AL 4x2", "en": "Aluminum Couplings 4x2"}, {"es": "Acoples PL 4x50", "en": "Plastic Couplings 4x50"}, {"es": "Com. Varias", "en": "Miscellaneous Charges"}, {"es": "AL CTPA40", "en": "Aluminum CTPA40"}, {"es": "Taco de goma 1000x2000x17", "en": "Rubber Pad 1000x2000x17"}, {"es": "AL CTPA50", "en": "Aluminum CTPA50"}, {"es": "CTPC50", "en": "CTPC50"}, {"es": "AL CTPC40", "en": "Aluminum CTPC40"}, {"es": "AL CTPC50", "en": "Aluminum CTPC50"}, {"es": "CTPC40", "en": "CTPC40"}, {"es": "CTPA50", "en": "CTPA50"}, {"es": "Rampa", "en": "RAMP BASE PLATE"}, {"es": "Piso de goma para Rampa 450 x 2000", "en": "RUBBER PAD FOR RAMP"}, {"es": "Piso de goma para base Plateada 500 x 2000", "en": "RUBBER PAD FOR BASE PLATE"}, {"es": "Elemento Filtrante (filter element) 400 micrones Cartucho corto", "en": "FILTER ELEMENT"}, {"es": "Elemento Filtrante (filter element) 400 micrones Cartucho Para F50", "en": "FILTER ELEMENT"}, {"es": "Manometro M14\"15", "en": "M14*15"}, {"es": "Filtro F50YS (Y Type Screen filter 400 microns)", "en": "F50YS"}, {"es": "Filtro F50TS (T Type Screen filter 400 microns)", "en": "F50TS"}, {"es": "Luz de Trailer (Trailer Lights)", "en": "TRAILER LIGHTS"}, {"es": "PH Test Tiras (PH Test Strips)", "en": "PH TEST STRIPS"}, {"es": "Cierre de Gancho Doble Cabeza (Double-headed Hook Lock)", "en": "DOUBLE-HEADED HOOK LOCK"}, {"es": "Cinta Refractaria Autoadhesiva (Reflective Stickers)", "en": "REFLECTIVE STICKERS"}, {"es": "Accesorios de Iluminación (Lighting Fixtures)", "en": "LIGHTING FIXTURES"}, {"es": "Accesorio para rama omega (FITTING)", "en": "FITTING"}, {"es": "Malla Galvanizada Para Rampa", "en": "GALVANIZED ANTI-SLIP MESH"}, {"es": "Montacarga Zampi", "en": "Zampi Forklift"}, {"es": "Rampa de carga y Descarga", "en": "Loading and Unloading Ramp"}, {"es": "Manguera Plana 1.5\" Roja", "en": "Red 1.5\" Lay-Flat Hose"}, {"es": "Manguera Plana 2\" Azul", "en": "Blue 2\" Lay-Flat Hose"}, {"es": "Manguera Corrugada 2\" Gris", "en": "Gray 2\" Corrugated Hose"}, {"es": "Motobomba SHP50DI", "en": "Motor Pump SHP50DI"}, {"es": "Toril", "en": "Bull Pen"}, {"es": "Rampa de Carga", "en": "Loading Ramp"}, {"es": "Tranquera 1.20 X 3.00mts", "en": "Farm Gate 1.20 x 3.00 m"}, {"es": "Tranquera 1.40 X 3.00mts", "en": "Farm Gate 1.40 x 3.00 m"}, {"es": "Tranquera 1.20 X 3.50mts", "en": "Farm Gate 1.20 x 3.50 m"}, {"es": "Tranquera 1.40 X 3.50mts", "en": "Farm Gate 1.40 x 3.50 m"}, {"es": "Tranquera Ciega 1.40 X 3.00mts", "en": "Blind Farm Gate 1.40 x 3.00 m"}];
+let peDictDraft=null;let peDictSearch='';
+function peDict(){const st=peState();return Array.isArray(st.diccionario)?st.diccionario:PE_DEFAULT_DICT;}
+const PE_STOP=new Set(['de','del','la','el','los','las','para','con','y','en','por','a','the','for','and','of','with','to','x','mm','m','mts']);
+function peTokens(v){return norm(v).replace(/[^a-z0-9ñ]+/g,' ').split(' ').filter(w=>w.length>1&&!PE_STOP.has(w));}
+/* Busca en el diccionario el nombre en español que más se corresponde con el nombre del proveedor */
+function peDictMatch(name){
+ const dict=peDict(),k=peKey(name);
+ const exact=dict.filter(e=>e.en&&peKey(e.en)===k);
+ if(exact.length)return {es:exact[0].es,src:'dict',options:exact.map(e=>e.es)};
+ const nt=new Set(peTokens(name));if(!nt.size)return null;
+ let best=null,bestScore=0;
+ dict.forEach(e=>{
+  const paren=(String(e.es).match(/\(([^)]+)\)/g)||[]).join(' ');
+  [e.en,paren].forEach(src=>{const et=peTokens(src);if(!et.length)return;const common=et.filter(w=>nt.has(w)).length;if(!common)return;const score=common/Math.max(et.length,nt.size);if(score>bestScore){bestScore=score;best=e;}});
+ });
+ return bestScore>=0.5?{es:best.es,src:'dict-approx',options:[best.es]}:null;
+}
+function renderPeDict(){
+ const box=$('peDict');if(!box)return;
+ if(!peDictDraft)peDictDraft=peDict().map(e=>({es:e.es||'',en:e.en||''}));
+ const q=norm(peDictSearch);
+ const rows=peDictDraft.map((e,i)=>({...e,i})).filter(e=>!q||norm(e.es+' '+e.en).includes(q));
+ const st=peState();
+ $('peDictInfo').textContent=`${peDictDraft.length} producto(s) en el diccionario${Array.isArray(st.diccionario)?'':' (lista inicial, todavía sin cambios guardados)'}.`;
+ box.innerHTML=`<table><thead><tr><th>Nombre producto (TurboFlit)</th><th>Nombre proveedor</th><th></th></tr></thead><tbody>${rows.map(e=>`<tr><td><input data-pe-dict-es="${e.i}" value="${esc(e.es)}" style="min-width:320px"></td><td><input data-pe-dict-en="${e.i}" value="${esc(e.en)}" style="min-width:280px"></td><td><button type="button" class="danger" data-pe-dict-del="${e.i}">Quitar</button></td></tr>`).join('')}</tbody></table>`;
+ box.querySelectorAll('[data-pe-dict-es]').forEach(el=>el.oninput=()=>{peDictDraft[+el.dataset.peDictEs].es=el.value;$('peDictStatus').textContent='Hay cambios sin guardar.';$('peDictStatus').className='status';});
+ box.querySelectorAll('[data-pe-dict-en]').forEach(el=>el.oninput=()=>{peDictDraft[+el.dataset.peDictEn].en=el.value;$('peDictStatus').textContent='Hay cambios sin guardar.';$('peDictStatus').className='status';});
+ box.querySelectorAll('[data-pe-dict-del]').forEach(el=>el.onclick=()=>{peDictDraft.splice(+el.dataset.peDictDel,1);$('peDictStatus').textContent='Hay cambios sin guardar.';$('peDictStatus').className='status';renderPeDict();});
+}
+async function peSaveDict(){
+ if(!currentUser){message('peDictStatus','Tenés que iniciar sesión.',true);return;}
+ const st=peState(),prev=st.diccionario;
+ st.diccionario=(peDictDraft||[]).map(e=>({es:String(e.es||'').trim(),en:String(e.en||'').trim()})).filter(e=>e.es||e.en);
+ try{await saveBook();message('peDictStatus','Diccionario guardado. La columna «Nombre en español» se actualizó.');}
+ catch(e){if(prev===undefined)delete st.diccionario;else st.diccionario=prev;message('peDictStatus','No se pudo guardar: '+e.message,true);return;}
+ peDictDraft=null;renderPeDict();renderProductosEmbarque();
+}
+function peSpanishFor(name,auto){
+ const st=peState(),k=peKey(name);
+ if(Object.prototype.hasOwnProperty.call(st.manual,k))return {es:st.manual[k],src:'manual',options:[]};
+ const dm=peDictMatch(name);
+ if(dm&&dm.src==='dict')return dm;
+ const a=auto.get(k);if(a)return {es:a,src:'pdf',options:[]};
+ return dm||{es:'',src:'',options:[]};
+}
 function peAggregate(){
  const st=peState(),agg=new Map();
  st.facturas.forEach(f=>(f.items||[]).forEach(i=>{const k=peKey(i.name);if(!k)return;const a=agg.get(k)||{key:k,name:i.name,qty:0,units:new Set(),invoices:new Set()};a.qty+=numberValue(i.quantity);if(i.unit)a.units.add(i.unit);a.invoices.add(f.number||f.fileName);agg.set(k,a);}));
@@ -3209,10 +3266,12 @@ function renderProductosEmbarque(){
  // Tabla de productos
  const auto=peSpanishMap();
  const q=norm(peSearch);
- const rows=peAggregate().map(a=>{const t=peSpanishFor(a.name,auto);const match=t.es?salesMatchCatalog('',t.es):null;return {...a,es:t.es,src:t.src,code:match?.code||''};}).filter(r=>!q||norm(r.name+' '+r.es+' '+r.code).includes(q));
+ const rows=peAggregate().map(a=>{const t=peSpanishFor(a.name,auto);const match=t.es?salesMatchCatalog('',t.es):null;return {...a,es:t.es,src:t.src,options:t.options||[],code:match?.code||''};}).filter(r=>!q||norm(r.name+' '+r.es+' '+r.code).includes(q));
  const missing=rows.filter(r=>!r.es).length;
  $('peSummary').textContent=rows.length?`${rows.length} producto(s)${missing?` · ${missing} sin nombre en español`:' · todos con nombre en español'}`:'';
- $('peProducts').innerHTML=!rows.length?'<p class="muted" style="padding:12px">Los productos aparecen al registrar facturas del proveedor.</p>':`<table><thead><tr><th>Productos (según proveedor)</th><th>Nombre en español (TurboFlit)</th><th>Código</th><th>Cantidad total</th><th>Unidad</th><th>Facturas</th></tr></thead><tbody>${rows.map(r=>`<tr><td><strong>${esc(r.name)}</strong></td><td><input data-pe-es="${esc(r.key)}" value="${esc(r.es)}" placeholder="Nombre en español" style="min-width:240px"><small class="muted" style="display:block">${r.src==='manual'?'Cargado a mano':r.src==='pdf'?'Tomado del PDF en español':'Sin coincidencia'}</small></td><td>${esc(r.code||'—')}</td><td>${r.qty}</td><td>${esc([...r.units].join(', '))}</td><td style="white-space:normal">${esc([...r.invoices].join(', '))}</td></tr>`).join('')}</tbody></table>`;
+ $('peProducts').innerHTML=!rows.length?'<p class="muted" style="padding:12px">Los productos aparecen al registrar facturas del proveedor.</p>':`<table><thead><tr><th>Productos (según proveedor)</th><th>Nombre en español (TurboFlit)</th><th>Código</th><th>Cantidad total</th><th>Unidad</th><th>Facturas</th></tr></thead><tbody>${rows.map(r=>`<tr><td><strong>${esc(r.name)}</strong></td><td><input list="peEsOptions" data-pe-es="${esc(r.key)}" value="${esc(r.es)}" placeholder="Nombre en español" style="min-width:300px"><small class="muted" style="display:block">${r.src==='manual'?'Cargado a mano':r.src==='dict'?'Del diccionario':r.src==='dict-approx'?'Del diccionario (coincidencia aproximada: revisalo)':r.src==='pdf'?'Tomado del PDF en español':'Sin coincidencia: elegilo o escribilo'}</small>${r.options.length>1?`<small class="muted" style="display:block;white-space:normal">Otras opciones: ${r.options.filter(o=>o!==r.es).map(esc).join(' · ')}</small>`:''}</td><td>${esc(r.code||'—')}</td><td>${r.qty}</td><td>${esc([...r.units].join(', '))}</td><td style="white-space:normal">${esc([...r.invoices].join(', '))}</td></tr>`).join('')}</tbody></table>`;
+ if(!$('peEsOptions')){const dl=document.createElement('datalist');dl.id='peEsOptions';document.body.appendChild(dl);}
+ $('peEsOptions').innerHTML=[...new Set(peDict().map(e=>e.es).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es')).map(v=>`<option value="${esc(v)}"></option>`).join('');
  $('peProducts').querySelectorAll('[data-pe-es]').forEach(el=>el.onchange=async()=>{
   const k=el.dataset.peEs,prev=Object.prototype.hasOwnProperty.call(st.manual,k)?st.manual[k]:undefined;const v=el.value.trim();
   if(v)st.manual[k]=v;else delete st.manual[k];
@@ -3289,6 +3348,9 @@ async function peUploadSpanish(){
 $('peRead')?.addEventListener('click',peReadInvoice);
 $('peSpanishUpload')?.addEventListener('click',peUploadSpanish);
 $('peSearchInput')?.addEventListener('input',e=>{peSearch=e.target.value;renderProductosEmbarque();});
+$('peDictSearchInput')?.addEventListener('input',e=>{peDictSearch=e.target.value;renderPeDict();});
+$('peDictAdd')?.addEventListener('click',()=>{if(!peDictDraft)peDictDraft=peDict().map(e=>({es:e.es||'',en:e.en||''}));peDictDraft.unshift({es:'',en:''});peDictSearch='';if($('peDictSearchInput'))$('peDictSearchInput').value='';renderPeDict();$('peDict').querySelector('input')?.focus();});
+$('peDictSave')?.addEventListener('click',peSaveDict);
 let shipmentCalendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
 let shipmentCalendarSelected='';
 function shipmentISODate(raw){
