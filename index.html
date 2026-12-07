@@ -200,11 +200,6 @@ footer {text-align:center;color:var(--muted);padding:22px}
 .ship-record.is-received input,.ship-record.is-received select{background:#f8f9fb;color:#7c8594}
 .ship-head{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:flex-start}
 .ship-head h3{margin:0 0 4px}.ship-meta{margin:2px 0 4px;line-height:1.6}
-.ship-origin{display:inline-block;margin:4px 0 2px;padding:2px 8px;border-radius:6px;background:#eef4e4;color:#4a6418;font-weight:600}
-.cons-sold-list{margin:0 0 6px;padding:0;list-style:none}.cons-sold-list li{margin:0 0 3px}
-.cons-sold-date{color:#6b7280;font-size:12px}.cons-left{margin-top:6px;padding-top:6px;border-top:1px dashed var(--border)}
-.cons-left strong,.cons-sold-title{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.02em;color:#4a6418;margin-bottom:2px}
-.cons-left-zero{color:#9aa3b2}
 .ship-badge{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:#fff4dc;color:#8a5a13;margin-left:8px}
 .ship-record.is-received .ship-badge{background:#e3e6eb;color:#6b7280}
 .ship-foot{display:flex;justify-content:flex-end;margin-top:6px}
@@ -319,7 +314,7 @@ footer {text-align:center;color:var(--muted);padding:22px}
       <div id="productCard" class="grid"><p class="muted">Seleccioná un producto para ver sus datos.</p></div>
     </div>
     <div class="panel">
-      <div class="toolbar no-print" style="justify-content:flex-end"><button id="downloadInventoryPdfBtn" class="secondary">Descargar PDF de inventario general de productos</button><button id="downloadInventoryStockPdfBtn" class="secondary">Descargar PDF – solo stock (sin precios ni costos)</button></div>
+      <div class="toolbar no-print" style="justify-content:flex-end"><button id="downloadInventoryPdfBtn" class="secondary">Descargar PDF de inventario general de productos</button></div>
       <div id="inventoryPrintArea">
       <h2>Inventario general de productos</h2>
       <p class="muted availability-date" id="inventoryAvailabilityDate">Disponibilidad —</p>
@@ -363,8 +358,6 @@ footer {text-align:center;color:var(--muted);padding:22px}
         <button id="exportBtn" class="secondary">Exportar Excel</button>
         <button id="saveRecordsBtn">Guardar registros</button>
         <input id="excelFile" type="file" accept=".xlsx,.xls,.csv" class="hidden">
-        <button id="columnOrderBtn" class="secondary" title="Lee el Excel original solo para tomar el orden de las columnas. No modifica ningún dato.">Ordenar columnas como el Excel</button>
-        <input id="columnOrderFile" type="file" accept=".xlsx,.xls,.xlsm,.csv" class="hidden">
       </div>
       <p id="recordsStatus" class="status"></p>
       <div id="recordsTable" class="table-wrap"></div>
@@ -420,7 +413,7 @@ footer {text-align:center;color:var(--muted);padding:22px}
   </section>
   <section id="embarquesTab" class="hidden">
     <div class="panel"><h2>Calendario de ingresos de mercadería</h2><p class="muted">Visualizá las fechas estimadas y los ingresos confirmados. Seleccioná un día para ver sus embarques.</p><div id="shipmentCalendar" class="shipment-calendar"></div></div><div class="panel"><h2>Próximos embarques</h2><p class="muted">Avisos calculados automáticamente a partir de la fecha estimada de ingreso.</p><div id="shipmentCards" class="shipment-cards"></div></div>
-    <div class="panel"><h2>Registrar embarque</h2><p class="muted">La fecha y hora de registro se asignan automáticamente al guardar. Los embarques cargados en el registro de stock (una hoja cuyo nombre contenga «Embarque», o columnas «Embarque», «Container» o «En tránsito» de la hoja de inventario) se registran solos en «Embarques registrados»; usá este formulario para ingresar embarques nuevos a mano.</p>
+    <div class="panel"><h2>Registrar embarque</h2><p class="muted">La fecha y hora de registro se asignan automáticamente al guardar.</p>
       <div class="form-grid"><div><label for="shipmentInvoice">N.º de factura</label><input id="shipmentInvoice" placeholder="Ej. 7693083-202"></div><div><label for="shipmentContainer">Container</label><input id="shipmentContainer" placeholder="Ej. ZIMU1234567"></div><div><label for="shipmentDate">Fecha estimada de ingreso</label><input id="shipmentDate" type="date"></div><div><label for="shipmentLabel">Identificación / referencia (opcional)</label><input id="shipmentLabel" placeholder="Ej. 3er contenedor"></div></div><p class="muted">Al registrarlo se crean las instancias de facturación (FC Proveedor, Transporte marítimo, Comex aduana, ARCA, Honorarios del despachante y Transporte interno). Las facturas se cargan después, desde «Embarques registrados».</p>
       <div class="toolbar"><button type="button" id="shipmentAddLine">Agregar producto</button><button type="button" class="secondary" id="shipmentNewProduct">Crear producto y código</button><button type="button" id="shipmentSave">Registrar embarque</button></div>
       <div id="shipmentLines" class="table-wrap"></div><p id="shipmentStatus" class="status"></p>
@@ -460,6 +453,35 @@ footer {text-align:center;color:var(--muted);padding:22px}
       <div id="replenishmentConfigTable" class="table-wrap"></div>
       <div class="toolbar no-print"><button id="saveReplenishmentConfig">Guardar parámetros de reposición</button></div>
       <p id="replenishmentStatus" class="status"></p>
+    </div>
+  </section>
+  <section id="productosEmbarqueTab" class="hidden">
+    <div class="panel">
+      <h2>Productos de embarques</h2>
+      <p class="muted">Cargá las facturas del proveedor (Commercial Invoice / Packing List). Se leen los productos y sus cantidades tal como figuran en la factura; revisalos y registralos.</p>
+      <div class="form-grid"><div><label for="peFile">Factura del proveedor (PDF)</label><input id="peFile" type="file" accept="application/pdf,.pdf"></div></div>
+      <div class="toolbar"><button type="button" id="peRead">Leer PDF</button></div>
+      <p id="peStatus" class="status"></p>
+      <div id="peDraft"></div>
+    </div>
+    <div class="panel">
+      <h2>Nombres en español (TurboFlit)</h2>
+      <p class="muted">Subí el PDF único con los nombres en español. A cada producto de la tabla se le asigna el nombre que le corresponde. Si alguno no se encuentra, lo podés escribir a mano en la tabla.</p>
+      <p id="peSpanishInfo"></p>
+      <div class="form-grid"><div><label for="peSpanishFile">PDF con nombres en español</label><input id="peSpanishFile" type="file" accept="application/pdf,.pdf"></div></div>
+      <div class="toolbar"><button type="button" id="peSpanishUpload">Cargar PDF en español</button></div>
+      <p id="peSpanishStatus" class="status"></p>
+    </div>
+    <div class="panel">
+      <h2>Facturas registradas</h2>
+      <div id="peInvoices" class="table-wrap"></div>
+    </div>
+    <div class="panel">
+      <h2>Productos</h2>
+      <p class="muted">Todos los productos de las facturas registradas, con el nombre tal como se compran y su nombre en español. El código se completa cuando el nombre en español coincide con un producto del stock.</p>
+      <div class="toolbar"><input id="peSearchInput" placeholder="Buscar producto…" style="max-width:340px"><span id="peSummary" class="muted"></span></div>
+      <p id="peTableStatus" class="status"></p>
+      <div id="peProducts" class="table-wrap"></div>
     </div>
   </section>
   <section id="ventasTab" class="hidden">
@@ -660,12 +682,11 @@ const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
 });
 const $ = id => document.getElementById(id);
-// Sin vista pública: para ver cualquier dato hay que iniciar sesión (el parámetro ?public=1 ya no hace nada).
-const PUBLIC_MODE = false;
-// Quién es administrador se define en Supabase (app_metadata.role = "admin"), no en este código.
-// app_metadata solo lo puede cambiar Supabase: un usuario no puede darse ese rol a sí mismo.
-// La seguridad real la aplican las reglas RLS en Supabase; esto solo muestra u oculta opciones de la interfaz.
-function isAdminUser() { return !!currentUser && currentUser.app_metadata?.role === "admin"; }
+// Modo público de solo lectura: abrir con ?public=1 en el enlace publicado.
+const PUBLIC_MODE = new URLSearchParams(window.location.search).get("public") === "1";
+// La interfaz de diseño queda reservada a la cuenta administradora. La seguridad real también se aplica con RLS en Supabase.
+const ADMIN_EMAIL = "fmbecerra00@gmail.com";
+function isAdminUser() { return !!currentUser && String(currentUser.email || "").trim().toLowerCase() === ADMIN_EMAIL.trim().toLowerCase(); }
 
 const DEFAULT_DESIGN = {
   title:"FITIN CAMPO",subtitle:"Gestión de productos y stock",
@@ -727,11 +748,6 @@ const sheet = () => book.sheets[book.active] || book.sheets[0];
 const activeRows = i => book.sheets[Number(i)]?.rows || [];
 const columns = rows => {
   const result=[];
-  // Supabase (JSONB) reordena las claves de cada fila; por eso se guarda aparte el orden original
-  // de las columnas del Excel (columnOrder) y se respeta siempre ese orden.
-  const owner=(typeof book!=="undefined"&&book&&Array.isArray(book.sheets))?book.sheets.find(sh=>sh&&sh.rows===rows):null;
-  const keys=new Set();(rows||[]).forEach(r=>Object.keys(r||{}).forEach(k=>keys.add(k)));
-  if(owner&&Array.isArray(owner.columnOrder))owner.columnOrder.forEach(k=>{if(keys.has(k)&&!result.includes(k))result.push(k);});
   (rows||[]).forEach(r=>Object.keys(r||{}).forEach(k=>{if(!result.includes(k))result.push(k)}));
   return result;
 };
@@ -921,10 +937,7 @@ async function loadBook() {
   // El diseño vive en una tabla separada para que app_state no exponga el editor ni sus ajustes.
   const {data:designRow,error:designError}=await sb.from("design_config").select("data").eq("id",1).maybeSingle();
   if(designError) throw new Error("No se pudo cargar el tema visual (revisá la tabla design_config): "+designError.message);
-  // Si design_config está vacía, se recupera el diseño viejo guardado dentro de app_state (antes vivía ahí).
-  // La próxima vez que la administradora guarde, queda copiado en design_config.
-  const designFromTable=(designRow?.data && typeof designRow.data==="object" && Object.keys(designRow.data).length)?designRow.data:null;
-  const savedDesign=designFromTable || ((saved.design && typeof saved.design==="object")?saved.design:{});
+  const savedDesign=designRow?.data || {};
   book.design={...DEFAULT_DESIGN,...savedDesign,logos:Array.isArray(savedDesign.logos)?savedDesign.logos:[],columnWidths:{...(savedDesign.columnWidths||{})}};
   book.active=Math.min(Math.max(0,Number(book.active)||0),book.sheets.length-1);
   salesRecords=[]; salesStorageReady=false; salesStorageError="";
@@ -933,11 +946,6 @@ async function loadBook() {
     if(salesResult.error){salesStorageError=salesResult.error.message;}
     else {salesRecords=(salesResult.data||[]).map(r=>({...((r.payload&&typeof r.payload==="object")?r.payload:{}),id:r.id,number:r.payload?.number||("VEN-"+String(r.numero).padStart(5,"0")),pdfPath:r.pdf_path,createdAt:r.created_at,createdBy:r.created_by,dbNumber:r.numero}));salesStorageReady=true;}
   }
-  // Los embarques de la hoja se registran con un id estable, así las ventas pueden tomarlos aunque todavía no se hayan guardado.
-  try{if(syncShipmentsFromSheets())shipSyncPendingSave=true;}catch(e){console.warn(e);}
-  // Punto de partida para combinar cambios si otra persona guarda mientras editás.
-  baseState=deepClone(saved);
-  lastSavedDesignKey=stableKey(book.design||{});
 }
 
 function availabilityDateLabel() {
@@ -1000,164 +1008,45 @@ function readLocalCopy() {
 }
 function clearLocalCopy() { try { localStorage.removeItem(LOCAL_COPY_KEY); } catch (e) {} }
 
-/* FUSIÓN AUTOMÁTICA DE CAMBIOS
-   Si otra persona guardó mientras vos editabas, no se rechaza tu guardado:
-   se trae lo último de Supabase y se combinan los cambios de ambos (registro por registro, celda por celda).
-   Solo si los dos modificaron exactamente el mismo dato, gana el último que guarda. */
-let baseState = null;          // copia de los datos tal como estaban la última vez que se cargaron o guardaron
-let lastSavedDesignKey = null; // para guardar el diseño solo cuando cambió
-const deepClone = v => v === undefined ? undefined : JSON.parse(JSON.stringify(v));
-function stableKey(v) {
-  if (v === undefined) return "u";
-  if (v === null || typeof v !== "object") return JSON.stringify(v);
-  if (Array.isArray(v)) return "[" + v.map(stableKey).join(",") + "]";
-  return "{" + Object.keys(v).sort().filter(k => v[k] !== undefined).map(k => JSON.stringify(k) + ":" + stableKey(v[k])).join(",") + "}";
-}
-const sameVal = (a, b) => stableKey(a) === stableKey(b);
-const isPlainObj = v => v !== null && typeof v === "object" && !Array.isArray(v);
-function arrayKeyField(...arrs) {
-  const items = arrs.filter(Array.isArray).flat();
-  if (!items.length) return null;
-  for (const f of ["id", "name"]) {
-    if (items.every(x => isPlainObj(x) && x[f] !== undefined && x[f] !== null && x[f] !== "")) {
-      const ok = arrs.filter(Array.isArray).every(a => new Set(a.map(x => String(x[f]))).size === a.length);
-      if (ok) return f;
-    }
-  }
-  return null;
-}
-function merge3(base, local, remote, key) {
-  if (sameVal(local, remote)) return local;
-  if (sameVal(base, local)) return remote;
-  if (sameVal(base, remote)) return local;
-  // Los dos cambiaron el mismo dato.
-  if (local === undefined) return remote;
-  if (remote === undefined) return local;
-  if (typeof local === "number" && typeof remote === "number" && /counter$/i.test(key || "")) return Math.max(local, remote);
-  if (Array.isArray(local) && Array.isArray(remote)) {
-    const b = Array.isArray(base) ? base : [];
-    const f = arrayKeyField(b, local, remote);
-    if (f) {
-      const mapB = new Map(b.map(x => [String(x[f]), x]));
-      const mapL = new Map(local.map(x => [String(x[f]), x]));
-      const mapR = new Map(remote.map(x => [String(x[f]), x]));
-      const order = [...remote.map(x => String(x[f])), ...local.map(x => String(x[f])).filter(k => !mapR.has(k))];
-      const out = [];
-      for (const k of order) {
-        const m = merge3(mapB.get(k), mapL.get(k), mapR.get(k), k);
-        if (m !== undefined) out.push(m);
-      }
-      return out;
-    }
-    if (local.length === remote.length && b.length === local.length) {
-      return local.map((item, i) => merge3(b[i], item, remote[i], key));
-    }
-    // Filas agregadas o quitadas: se respetan las del otro y se aplican encima tus cambios.
-    if (local.length === remote.length) return local.map((item, i) => merge3(b[i], item, remote[i], key));
-    const longer = local.length >= remote.length ? local : remote;
-    return longer.map((item, i) => merge3(b[i], local[i], remote[i], key)).filter(x => x !== undefined);
-  }
-  if (isPlainObj(local) && isPlainObj(remote)) {
-    const b = isPlainObj(base) ? base : {};
-    const out = {};
-    for (const k of new Set([...Object.keys(remote), ...Object.keys(local)])) {
-      const m = merge3(b[k], local[k], remote[k], k);
-      if (m !== undefined) out[k] = m;
-    }
-    return out;
-  }
-  return local; // mismo valor simple cambiado por los dos: gana el último que guarda
-}
-// Si dos personas crearon a la vez un registro con el mismo número (ej. CON-00014), el tuyo pasa al siguiente libre.
-function fixDuplicateNumbers(merged, remote) {
-  const groups = [["consignaciones","consignacionCounter","CON"],["pedidosFabricacion","pedidoCounter","FAB"],["embarques","embarqueCounter","EMB"],["solicitudes","requestCounter","SOL"]];
-  for (const [listKey, counterKey, prefix] of groups) {
-    const list = merged[listKey];
-    if (!Array.isArray(list)) continue;
-    const remoteIds = new Set((Array.isArray(remote?.[listKey]) ? remote[listKey] : []).map(r => String(r?.id)));
-    const numOf = r => Number(String(r?.number || "").replace(/\D/g, "")) || 0;
-    let counter = Math.max(Number(merged[counterKey]) || 0, ...list.map(numOf));
-    const seen = new Set();
-    // Primero los registros que ya estaban en Supabase, así conservan su número.
-    const ordered = [...list].sort((a, b) => (remoteIds.has(String(b?.id)) ? 1 : 0) - (remoteIds.has(String(a?.id)) ? 1 : 0));
-    for (const r of ordered) {
-      if (!r || !r.number) continue;
-      if (seen.has(r.number) && !remoteIds.has(String(r.id))) {
-        counter += 1;
-        r.number = prefix + "-" + String(counter).padStart(5, "0");
-      }
-      seen.add(r.number);
-    }
-    merged[counterKey] = counter;
-  }
-  return merged;
-}
-function rememberSavedState(operationalBook) {
-  baseState = deepClone(operationalBook);
-}
-
 async function saveBookOnce() {
-  syncSheetsToPage();
+  syncConsignments();
   if(!currentUser) throw new Error(PUBLIC_MODE?"Para guardar solicitudes desde el acceso público hay que habilitar una tabla/política pública segura en Supabase; no se permite sobrescribir el libro completo sin iniciar sesión.":"Tu sesión no está activa. Volvé a iniciar sesión.");
 
   // Nunca guardar el diseño dentro de app_state: así los usuarios operativos no pueden modificarlo.
-  let mergedOthers = false;
-  for (let round = 0; ; round++) {
-    const operationalBook = operationalSnapshot();
-    const now = new Date().toISOString();
+  const operationalBook = operationalSnapshot();
+  const now = new Date().toISOString();
 
-    if (versioningEnabled && appStateRowExists && bookVersion !== null) {
-      // Solo actualiza si nadie más guardó desde que cargaste los datos.
-      const {data, error} = await sb.from("app_state")
-        .update({data: operationalBook, updated_by: currentUser.id, updated_at: now})
-        .eq("id", 1).eq("version", bookVersion)
-        .select("version");
-      if (error) throw new Error("Error al guardar datos: " + error.message);
-      if (data && data.length) { bookVersion = data[0].version; rememberSavedState(operationalBook); break; }
-
-      // 0 filas actualizadas: o alguien guardó antes (se combinan los cambios) o tu usuario no tiene permiso.
-      const {data: current, error: checkError} = await sb.from("app_state").select("data,version").eq("id", 1).maybeSingle();
+  if (versioningEnabled && appStateRowExists && bookVersion !== null) {
+    // Solo actualiza si nadie más guardó desde que cargaste los datos.
+    const {data, error} = await sb.from("app_state")
+      .update({data: operationalBook, updated_by: currentUser.id, updated_at: now})
+      .eq("id", 1).eq("version", bookVersion)
+      .select("version");
+    if (error) throw new Error("Error al guardar datos: " + error.message);
+    if (!data || !data.length) {
+      // 0 filas actualizadas: o alguien guardó antes (conflicto) o tu usuario no tiene permiso.
+      const {data: current, error: checkError} = await sb.from("app_state").select("version").eq("id", 1).maybeSingle();
       if (checkError) throw new Error("Error al verificar el guardado: " + checkError.message);
-      if (!current || current.version === bookVersion) {
-        throw new Error("Supabase no permitió guardar. Revisá que tu correo esté en la tabla usuarios_habilitados.");
-      }
-      if (round >= 6) {
-        const err = new Error("Varias personas están guardando al mismo tiempo y no se pudo combinar tu cambio. Tus cambios quedaron guardados en este navegador; volvé a intentar en unos segundos.");
+      if (current && current.version !== bookVersion) {
+        const err = new Error("Otra persona guardó cambios mientras editabas. Para no borrar su trabajo, tus cambios NO se subieron. Quedaron guardados en este navegador: abrí «Copias de seguridad», descargá tu copia y recargá la página para ver los datos actualizados.");
         err.conflict = true;
         throw err;
       }
-      const merged = fixDuplicateNumbers(merge3(baseState || {}, operationalBook, current.data || {}), current.data || {});
-      const design = book.design;
-      book = {...merged, design};
-      baseState = deepClone(current.data || {});
-      bookVersion = current.version;
-      mergedOthers = true;
-      console.info("FITIN CAMPO: se combinaron tus cambios con los de otra persona.");
-      continue;
-    } else {
-      const payload = {id: 1, data: operationalBook, updated_by: currentUser.id, updated_at: now};
-      const {data, error} = await sb.from("app_state").upsert(payload, {onConflict: "id"}).select(versioningEnabled ? "version" : "id");
-      if (error) throw new Error("Error al guardar datos: " + error.message);
-      appStateRowExists = true;
-      if (versioningEnabled && data && data[0] && data[0].version !== undefined) bookVersion = data[0].version;
-      rememberSavedState(operationalBook);
-      break;
+      throw new Error("Supabase no permitió guardar. Revisá que tu correo esté en la tabla usuarios_habilitados.");
     }
+    bookVersion = data[0].version;
+  } else {
+    const payload = {id: 1, data: operationalBook, updated_by: currentUser.id, updated_at: now};
+    const {data, error} = await sb.from("app_state").upsert(payload, {onConflict: "id"}).select(versioningEnabled ? "version" : "id");
+    if (error) throw new Error("Error al guardar datos: " + error.message);
+    appStateRowExists = true;
+    if (versioningEnabled && data && data[0] && data[0].version !== undefined) bookVersion = data[0].version;
   }
-  if (mergedOthers) { try { renderAll(); } catch (e) { console.warn("No se pudo refrescar la vista después de combinar cambios:", e); } }
 
   // Solo la cuenta administradora puede escribir en design_config; RLS lo verifica en el servidor.
-  // Se guarda solo si el diseño cambió, y un error acá NO significa que se perdieron datos.
-  const designKey = stableKey(book.design || {});
-  if (isAdminUser() && designKey !== lastSavedDesignKey) {
-    const now = new Date().toISOString();
+  if (isAdminUser()) {
     const {error: designSaveError} = await sb.from("design_config").upsert({id: 1, data: book.design || {}, updated_by: currentUser.id, updated_at: now}, {onConflict: "id"});
-    if (designSaveError) {
-      const err = new Error("Los datos se guardaron bien, pero no se pudo guardar el diseño: " + designSaveError.message);
-      err.designOnly = true;
-      throw err;
-    }
-    lastSavedDesignKey = designKey;
+    if (designSaveError) throw new Error("Los datos operativos se guardaron, pero no se pudo guardar el diseño: " + designSaveError.message);
   }
 }
 
@@ -1166,11 +1055,6 @@ async function saveBookWithRetry() {
   for (let attempt = 0; ; attempt++) {
     try { return await saveBookOnce(); }
     catch (err) {
-      // Sesión vencida: se renueva sola y se reintenta una vez.
-      if (!err.sessionRetried && /jwt|token|session|sesión/i.test(String(err?.message || "")) && !/usuarios_habilitados/.test(String(err?.message||""))) {
-        const {error: refreshError} = await sb.auth.refreshSession();
-        if (!refreshError) { try { return await saveBookOnce(); } catch (e2) { e2.sessionRetried = true; throw e2; } }
-      }
       if (!isNetworkError(err) || attempt >= delays.length) throw err;
       console.warn(`Guardado falló por conexión, reintento ${attempt + 1}…`, err);
       await wait(delays[attempt]);
@@ -1184,7 +1068,6 @@ function saveBook() {
   const p = saveChain.then(run, run)
     .then(() => { lastSaveFailed = false; clearLocalCopy(); hideLocalCopyBanner(); })
     .catch(err => {
-      if (err?.designOnly) { lastSaveFailed = false; clearLocalCopy(); hideLocalCopyBanner(); throw err; }
       lastSaveFailed = true;
       if (keepLocalCopy(err?.message)) showLocalCopyBanner();
       throw err;
@@ -1255,9 +1138,7 @@ async function startApp() {
     const {data,error}=await sb.auth.getSession();
     if(error) throw error;
     if(data.session?.user) {
-      // Se consultan los datos actuales del usuario en Supabase (incluido su rol), no los guardados en el navegador.
-      const fresh=await sb.auth.getUser();
-      currentUser=fresh.data?.user||data.session.user;
+      currentUser=data.session.user;
       await startApp();
     }
   } catch(err) {
@@ -1284,7 +1165,8 @@ function allTabs() {
     {id:"records",label:book.tabLabels.records||"Registros"},
     ...(isAdminUser() ? [{id:"stock",label:book.tabLabels.stock||"Stock actual"},{id:"solicitud",label:"Solicitud"}] : []),
     ...book.customTabs,
-    ...(isAdminUser() ? [{id:"design",label:book.tabLabels.design||"Diseño de página"}] : [])
+    ...(isAdminUser() ? [{id:"design",label:book.tabLabels.design||"Diseño de página"}] : []),
+    ...(!PUBLIC_MODE ? [{id:"productosEmbarque",label:"Productos de embarques"}] : [])
   ];
 }
 function renderTabs() {
@@ -1305,12 +1187,12 @@ function showTab(id) {
     showTab("dashboard");
     return;
   }
-  if((PUBLIC_MODE && (id==="design" || id==="stock" || id==="solicitud" || id==="ventas")) || (id==="design" && !isAdminUser())) return;
+  if((PUBLIC_MODE && (id==="design" || id==="stock" || id==="solicitud" || id==="ventas" || id==="productosEmbarque")) || (id==="design" && !isAdminUser())) return;
   activeTab=id;
   document.body.classList.toggle("records-active",id==="records");
-  ["dashboardTab","recordsTab","stockTab","solicitudTab","consignacionTab","pedidosTab","embarquesTab","trazabilidadTab","reposicionesTab","ventasTab","designTab","customTab"].forEach(x=>$(x).classList.add("hidden"));
+  ["dashboardTab","recordsTab","stockTab","solicitudTab","consignacionTab","pedidosTab","embarquesTab","trazabilidadTab","reposicionesTab","ventasTab","designTab","productosEmbarqueTab","customTab"].forEach(x=>$(x).classList.add("hidden"));
 
-  if(["dashboard","records","stock","solicitud","consignacion","pedidos","embarques","trazabilidad","reposiciones","ventas","design"].includes(id)) {
+  if(["dashboard","records","stock","solicitud","consignacion","pedidos","embarques","trazabilidad","reposiciones","ventas","design","productosEmbarque"].includes(id)) {
     $(id+"Tab").classList.remove("hidden");
   } else {
     $("customTab").classList.remove("hidden");
@@ -1332,13 +1214,14 @@ function showTab(id) {
   if(id==="trazabilidad") {renderTraceability();renderAvailabilityOptions();}
   if(id==="reposiciones") renderReplenishmentConfig();
   if(id==="ventas") {renderSalesLines();renderSalesAllocations();renderSalesTable();}
+  if(id==="productosEmbarque") renderProductosEmbarque();
   if(id==="design") {renderTabTitleEditor();renderWidgetEditor();renderColumnWidthTargets();renderColumnWidthEditor();renderLogoEditor();renderLogos();}
 }
 
 
 let recordsAutosaveTimer=null;
 function refreshDerivedViewsAfterRecordEdit(){
-  syncSheetsToPage();
+  syncConsignments();
   stampAvailabilityUpdate();
   try{setupProductControls();}catch(e){console.warn("No se pudieron actualizar los selectores de productos",e);}
   renderInventory();
@@ -1366,10 +1249,7 @@ function renderSheetSelect() {
   if(global) { global.innerHTML=options; global.value=String(book.active); }
 }
 function renderAll() {
-  // Si la hoja trae embarques o consignaciones nuevas, se registran y se guardan enseguida.
-  const importedFromSheets=syncSheetsToPage()||shipSyncPendingSave; shipSyncPendingSave=false;
-  if(importedFromSheets && activeTab==="embarques"){renderEntryTable("shipment");renderShipmentCards();}
-  if(importedFromSheets && currentUser && !PUBLIC_MODE) saveBook().catch(e=>console.warn("No se pudieron guardar los registros importados de las hojas:",e));
+  syncConsignments();
   renderSheetSelect();
   renderAvailabilityDates();
   renderRecords();
@@ -1450,7 +1330,6 @@ $("addColumnBtn").onclick=()=>{
   if(columns(sheet().rows).includes(name.trim())) {alert("La columna ya existe.");return;}
   if(!sheet().rows.length) sheet().rows.push({[name.trim()]:""});
   else sheet().rows.forEach(r=>r[name.trim()]="");
-  if(Array.isArray(sheet().columnOrder)) sheet().columnOrder.push(name.trim());
   renderRecords();refreshDerivedViewsAfterRecordEdit();queueRecordsAutosave();
 };
 $("deleteColumnBtn").onclick=()=>{
@@ -1462,7 +1341,6 @@ $("deleteColumnBtn").onclick=()=>{
   if(!cols.includes(name)){alert("No existe una columna con ese nombre. Copiá el nombre tal como aparece en la tabla.");return;}
   if(!confirm(`¿Eliminar la columna «${name}» y todos sus datos de esta hoja? Esta acción no se puede deshacer después de guardar.`)) return;
   sheet().rows.forEach(r=>delete r[name]);
-  if(Array.isArray(sheet().columnOrder)) sheet().columnOrder=sheet().columnOrder.filter(c=>c!==name);
   renderRecords();refreshDerivedViewsAfterRecordEdit();queueRecordsAutosave();
   message("recordsStatus",`Columna «${name}» eliminada. Se guardará automáticamente.`);
 };
@@ -1487,41 +1365,6 @@ $("saveRecordsBtn").onclick=async()=>{
   catch(e){message("recordsStatus",e.message,true);}
 };
 $("importBtn").onclick=()=>$("excelFile").click();
-/* Toma del Excel original SOLO el orden de los encabezados y lo aplica a las hojas ya cargadas (mismo nombre).
-   No cambia filas, valores ni movimientos. */
-$("columnOrderBtn").onclick=()=>$("columnOrderFile").click();
-$("columnOrderFile").onchange=async e=>{
-  const f=e.target.files?.[0];if(!f)return;
-  try{
-    if(typeof XLSX==="undefined") throw new Error("No se pudo cargar el lector de Excel.");
-    const wb=XLSX.read(await f.arrayBuffer(),{type:"array",cellDates:false});
-    const names=wb.SheetNames||[];const fileBase=f.name.replace(/\.(xlsx|xls|xlsm|xlsb|csv)$/i,"").trim()||"Importación";
-    const applied=[];
-    names.forEach(wsName=>{
-      const matrix=XLSX.utils.sheet_to_json(wb.Sheets[wsName],{header:1,defval:"",raw:false,blankrows:false});
-      if(!matrix.length)return;
-      const raw=(matrix[0]||[]).map(v=>String(v??"").trim());
-      const maxCols=Math.max(raw.length,...matrix.map(r=>Array.isArray(r)?r.length:0));
-      const used=new Set(),headers=[];
-      for(let i=0;i<maxCols;i++){
-        const h=raw[i]??"";const hasData=matrix.slice(1).some(row=>String((row||[])[i]??"").trim()!=="");
-        if(h===""&&!hasData)continue;
-        let name=h||`Columna ${i+1}`,base=name,n=2;while(used.has(name))name=`${base} (${n++})`;used.add(name);headers.push(name);
-      }
-      const displayName=names.length===1?fileBase:`${fileBase} — ${wsName}`;
-      const target=book.sheets.find(sh=>sh.name===displayName)||book.sheets.find(sh=>norm(sh.name).endsWith(norm(wsName)))||(names.length===1?sheet():null);
-      if(!target)return;
-      const present=new Set(columns(target.rows));
-      if(!headers.some(h=>present.has(h)))return;
-      target.columnOrder=headers;applied.push(target.name);
-    });
-    if(!applied.length)throw new Error("No se encontró ninguna hoja cargada con los mismos encabezados que este Excel.");
-    renderAll();
-    await saveBook();
-    message("recordsStatus",`Orden de columnas restaurado según el Excel en: ${applied.join(" · ")}. No se modificó ningún dato.`);
-  }catch(err){message("recordsStatus","No se pudo ordenar las columnas: "+(err?.message||err),true);}
-  finally{e.target.value="";}
-};
 $("excelFile").onchange=async e=>{
   const f=e.target.files?.[0];
   if(!f) return;
@@ -1570,7 +1413,7 @@ $("excelFile").onchange=async e=>{
       const rows=matrix.slice(1).filter(row=>Array.isArray(row)&&keepIndexes.some(i=>String(row[i]??"").trim()!=="")).map(row=>{
         const obj={};headers.forEach((h,j)=>obj[h]=row[keepIndexes[j]]??"");return obj;
       });
-      imported.push({name:displayName,rows,columnOrder:headers});
+      imported.push({name:displayName,rows});
     }
     if(!imported.length) throw new Error(`Se detectaron ${worksheetNames.length} hoja(s), pero no se pudo leer ninguna. Hojas detectadas: ${worksheetNames.join(", ")}`);
 
@@ -1582,7 +1425,7 @@ ${collisions.map(x=>x.name).join("\n")}
     let firstImportedIndex=-1;
     for(const item of imported) {
       let i=book.sheets.findIndex(existing=>existing.name===item.name);
-      if(i>=0) book.sheets[i]={...book.sheets[i],rows:item.rows,columnOrder:item.columnOrder};
+      if(i>=0) book.sheets[i]={...book.sheets[i],rows:item.rows};
       else { i=book.sheets.length; book.sheets.push(item); }
       if(firstImportedIndex<0) firstImportedIndex=i;
     }
@@ -1726,73 +1569,23 @@ function locationColumns() {
 function selectedLocationConfig() {
   return {trenque:$("locTrenque").value,consignacion:$("locConsignacion").value,fabricacion:$("locFabricacion").value,embarques:$("locEmbarques").value};
 }
-/* EMBARQUES DUPLICADOS
-   Un mismo embarque puede quedar registrado dos veces cuando cambia la hoja de inventario
-   (p. ej. «Embarque 01/12» importado desde «Tablero General» y otra vez desde «Stock_27_10»).
-   Se considera el mismo embarque si viene de una hoja, tiene la misma etiqueta y fecha y comparte productos.
-   Se cuenta UNO solo: el recibido (si alguno se marcó como recibido) o, si no, el vinculado a la hoja actual. */
-function shipmentDuplicateMap(){
- const recs=(book.embarques||[]).filter(r=>r.origin==='sheet');
- const invName=book.sheets?.[Number(book.productConfig?.sheet)||0]?.name||'';
- const groups=new Map();
- recs.forEach(r=>{const k=norm(r.label||r.sheetColumn||'')+'|'+String(r.date||r.estimatedDate||'');if(!groups.has(k))groups.set(k,[]);groups.get(k).push(r);});
- const dup=new Map();
- groups.forEach(list=>{
-  if(list.length<2)return;
-  const codes=r=>new Set((r.lines||[]).map(l=>norm(l.code||l.product)));
-  const isRec=r=>!!(r.receivedAt||r.received);
-  const keep=list.find(isRec)||list.find(r=>r.sheetName===invName&&r.sheetKey)||list.find(r=>r.sheetKey)||list[0];
-  const kc=codes(keep);
-  list.forEach(r=>{if(r!==keep&&[...codes(r)].some(c=>kc.has(c)))dup.set(String(r.id),keep);});
- });
- return dup;
-}
-/* ¿La columna «col» de la hoja «sheetName» corresponde al embarque «rec»?
-   Sí si fue importada de esa columna, o si tiene el mismo nombre, o la misma fecha (dd/mm) que el embarque. */
-function shipDayMonth(v){const m=String(v||'').match(/(\d{4})-(\d{2})-(\d{2})/);if(m)return Number(m[3])+'/'+Number(m[2]);const d=String(v||'').match(/(\d{1,2})\s*[\/.-]\s*(\d{1,2})/);return d?Number(d[1])+'/'+Number(d[2]):'';}
-function shipmentMatchesColumn(rec,sheetName,col){
- const key=shipSheetKey(sheetName,col);
- if(rec.sheetKey===key||rec.sheetKeyDetached===key)return true;
- if(!/embarque|llegada|arribo|container|contenedor/i.test(String(col)))return false;
- if(norm(rec.label||'')===norm(col)||norm(rec.sheetColumn||'')===norm(col))return true;
- const cd=shipDayMonth(col),rd=shipDayMonth(rec.date||rec.estimatedDate);
- return !!(cd&&rd&&cd===rd);
-}
-function shipmentForColumn(sheetName,col){
- const list=effectiveShipments();
- return list.find(r=>r.sheetKey===shipSheetKey(sheetName,col)||r.sheetKeyDetached===shipSheetKey(sheetName,col))||list.find(r=>shipmentMatchesColumn(r,sheetName,col))||null;
-}
-function effectiveShipments(){const dup=shipmentDuplicateMap();return (book.embarques||[]).filter(r=>!dup.has(String(r.id)));}
 function inventoryRows() {
   const c={sheet:Number($("productSheet").value||0),name:$("productNameCol").value,code:$("productCodeCol").value};
   const loc=selectedLocationConfig();
   const grouped=new Map();
   const productKey=(name,code)=>String(code||'').trim()?('code:'+norm(code)):('name:'+norm(name));
-  // Un mismo producto puede figurar en la hoja sin código y en "Productos creados" con código
-  // (o al revés). Se unifican por nombre para que el stock real y el código queden en una sola fila.
   const ensure=(name,code='')=>{
     name=String(name??'').trim(); code=String(code??'').trim(); if(!name)return null;
     const key=productKey(name,code);
-    if(grouped.has(key)) return grouped.get(key);
-    const sameName=[...grouped.values()].filter(x=>norm(x.name)===norm(name));
-    if(code){
-      const noCode=sameName.find(x=>!x.code);
-      if(noCode){grouped.delete(noCode.key);noCode.code=code;noCode.key=key;grouped.set(key,noCode);return noCode;}
-    }else if(sameName.length){
-      return sameName[0];
-    }
-    const item={key,name,code,trenque:0,consignacion:0,fabricacion:0,legacyEmbarques:0,shipmentValues:{},embarques:0,demanda:0};
-    grouped.set(key,item); return item;
+    if(!grouped.has(key)) grouped.set(key,{key,name,code,trenque:0,consignacion:0,fabricacion:0,legacyEmbarques:0,shipmentValues:{},embarques:0,demanda:0});
+    const item=grouped.get(key); if(!item.code&&code)item.code=code; return item;
   };
-  // Si la columna de embarques de la hoja ya se importó como embarque, se cuenta solo una vez (como embarque registrado).
-  const invSheetName=book.sheets[c.sheet]?.name;
-  const legacyShipLinked=!!loc.embarques&&(book.embarques||[]).some(r=>shipmentMatchesColumn(r,invSheetName,loc.embarques));
   activeRows(c.sheet).forEach(r=>{
     const item=ensure(r[c.name],c.code?r[c.code]:''); if(!item)return;
     item.trenque+=loc.trenque?numberValue(r[loc.trenque]):0;
     item.consignacion+=loc.consignacion?numberValue(r[loc.consignacion]):0;
     item.fabricacion+=loc.fabricacion?numberValue(r[loc.fabricacion]):0;
-    item.legacyEmbarques+=(loc.embarques&&!legacyShipLinked)?numberValue(r[loc.embarques]):0;
+    item.legacyEmbarques+=loc.embarques?numberValue(r[loc.embarques]):0;
   });
   // Incluye productos creados desde los formularios aunque todavía no existan en la hoja importada.
   (book.productosManuales||[]).forEach(p=>ensure(p.name,p.code||''));
@@ -1817,7 +1610,7 @@ function inventoryRows() {
   }));
   // Cada embarque conserva su propia columna, con su fecha y referencia.
   // Los recibidos también se muestran como historial, pero su cantidad ya está incluida en Trenque Lauquen.
-  const shipmentRecords=[...effectiveShipments()].sort((a,b)=>String(a.date||a.estimatedDate||'').localeCompare(String(b.date||b.estimatedDate||''))||String(a.createdAt||'').localeCompare(String(b.createdAt||'')));
+  const shipmentRecords=[...(book.embarques||[])].sort((a,b)=>String(a.date||a.estimatedDate||'').localeCompare(String(b.date||b.estimatedDate||''))||String(a.createdAt||'').localeCompare(String(b.createdAt||'')));
   shipmentRecords.filter(rec=>rec.receivedAt || rec.received).forEach(rec=>(rec.lines||[]).forEach(line=>{
     const item=findItem(line); if(!item)return; item.trenque+=numberValue(line.quantity);
   }));
@@ -1838,7 +1631,6 @@ function inventoryRows() {
     if(move.sourceType==='trenque') item.trenque-=qty;
     else if(move.sourceType==='consignacion') item.consignacion-=qty;
     else if(move.sourceType==='fabricacion') item.fabricacion-=qty;
-    else if(move.sourceType==='shipment'&&String(move.sourceId)==='legacy') item.legacyEmbarques=Math.max(0,item.legacyEmbarques-qty);
     else if(move.sourceType==='shipment'){
       const rec=shipmentRecords.find(x=>String(x.id)===String(move.sourceId));
       if(rec&&(rec.receivedAt||rec.received)) item.trenque-=qty;
@@ -1851,7 +1643,6 @@ function inventoryRows() {
   rows.shipmentColumns=shipmentColumns.filter(col=>!col.received);
   return rows;
 }
-let inventoryStockOnly=false; // true solo mientras se genera el PDF «solo stock»
 function renderInventory() {
   const sheetPicker=$("inventorySheetSelect");
   if(sheetPicker){
@@ -1879,95 +1670,39 @@ function renderInventory() {
     ["Total de productos ofrecidos",rows.length,"Productos únicos según nombre y código"]
   ];
   $("inventoryStats").innerHTML=inventoryStats.map(([a,b,c])=>`<div class="stat"><span class="muted">${esc(a)}</span><strong>${esc(b)}</strong><small>${esc(c)}</small></div>`).join("");
-  // Inicio muestra LAS MISMAS columnas que Registros y en el mismo orden (el del Excel),
-  // pero con el stock actualizado por ventas, consignaciones, fabricación y embarques.
-  // Registros no se modifica: sigue mostrando la base tal como se importó.
+  const headers=["Producto","Código","Stock total","Trenque Lauquen","Consignación","En fabricación",...moneyCols];
+  shipmentColumns.forEach(col=>headers.push(col.label));
   const nameCol=$("productNameCol").value, codeCol=$("productCodeCol").value;
-  const loc=selectedLocationConfig();
-  const invSheet=book.sheets[sheetIndex];const invSheetName=invSheet?.name;
-  const sheetCols=invSheet?consDisplayColumns(invSheet,sourceCols):sourceCols;
-  const allShipments=book.embarques||[];const shipDup=shipmentDuplicateMap();
-  const shipForCol=c=>{const rec=shipmentForColumn(invSheetName,c);return rec?(shipDup.get(String(rec.id))||rec):null;};
-  const shipPending=(r,rec)=>(rec.receivedAt||rec.received)?0:numberValue(r.shipmentValues?.['shipment_'+(rec.id||rec.number)]||0);
-  const totalNames=['total general','stock total','total stock','total unidades','stock general'];
-  const kind={};
-  sheetCols.forEach(c=>{
-    if(c===nameCol)kind[c]={t:'name'};
-    else if(c===codeCol)kind[c]={t:'code'};
-    else if(c===loc.trenque)kind[c]={t:'trenque'};
-    else if(c===loc.consignacion)kind[c]={t:'consignacion'};
-    else if(c===loc.fabricacion)kind[c]={t:'fabricacion'};
-    else if(shipForCol(c))kind[c]={t:'excelShip',rec:shipForCol(c)};
-    else if(c===loc.embarques)kind[c]={t:'legacyShip'};
-    else if(!isMoneyColumn(c)&&totalNames.includes(norm(c)))kind[c]={t:'total'};
-    else kind[c]={t:'source'};
-  });
-  const used=new Set(Object.values(kind).map(k=>k.t));
-  const isPriceCol=c=>kind[c]?.t==='source'&&(isMoneyColumn(c)||/(importe|monto|\$)/i.test(String(c)));
-  // Una columna de embarque del Excel que ya está registrada en la página Embarques no se muestra:
-  // queda solo la columna del embarque registrado (con su fecha y estado).
-  const headers=sheetCols.filter(c=>kind[c].t!=='excelShip'&&!(inventoryStockOnly&&isPriceCol(c)));
-  // Lo que el Excel no tiene como columna se agrega al final para no perder información.
-  const extra=[];
-  if(!used.has('name'))extra.push(['Producto',{t:'name'}]);
-  if(!used.has('code'))extra.push(['Código',{t:'code'}]);
-  if(!used.has('total'))extra.push(['Stock total',{t:'total'}]);
-  if(!used.has('trenque'))extra.push(['Trenque Lauquen',{t:'trenque'}]);
-  if(!used.has('consignacion'))extra.push(['Consignación',{t:'consignacion'}]);
-  if(!used.has('fabricacion'))extra.push(['Pedidos en fabricación',{t:'fabricacion'}]);
-  shipmentColumns.forEach(col=>{const rec=allShipments.find(r=>String(r.id)===String(col.id));extra.push([col.label,{t:'shipCol',col,rec}]);});
-  extra.forEach(([h,k])=>{let name=h,n=2;while(headers.includes(name))name=`${h} (${n++})`;headers.push(name);kind[name]=k;});
-  // Orden fijo de Inicio: Descripción, Código, Total general, Stock Trenque Lauquen, Total consignaciones,
-  // Pedidos en fabricación, Embarque 01/12, Embarque 16/11. Después, cualquier otro embarque y el resto
-  // de las columnas (precios, costos, etc.) en el orden del Excel.
-  const INVENTORY_ORDER=[{t:'name'},{t:'code'},{t:'total'},{t:'trenque'},{t:'consignacion'},{t:'fabricacion'},{label:'embarque 01/12'},{label:'embarque 16/11'}];
-  const rank=c=>{
-    const k=kind[c]||{};const n=norm(c);
-    const recDM=k.rec?shipDayMonth(k.rec.date||k.rec.estimatedDate):'';
-    const i=INVENTORY_ORDER.findIndex(o=>o.t?o.t===k.t:(n===o.label||(k.rec&&(norm(k.rec.label||'')===o.label||(recDM&&recDM===shipDayMonth(o.label))))));
-    if(i>=0)return i;
-    if(['ship','shipCol','legacyShip'].includes(k.t))return INVENTORY_ORDER.length;
-    return INVENTORY_ORDER.length+1;
-  };
-  const baseIndex=new Map(headers.map((c,i)=>[c,i]));
-  headers.sort((x,y)=>rank(x)-rank(y)||baseIndex.get(x)-baseIndex.get(y));
-  const totalOf=r=>r.trenque+r.consignacion+r.fabricacion+r.embarques;
-  const cellFor=(r,src,c)=>{
-    const k=kind[c];
-    switch(k.t){
-      case 'name':return esc(r?.name??src?.[c]??'');
-      case 'code':return esc(r?.code||src?.[c]||'—');
-      case 'total':return r?`<strong>${totalOf(r)}</strong>`:'';
-      case 'trenque':case 'consignacion':case 'fabricacion':return r?String(r[k.t]):'';
-      case 'ship':return r?String(shipPending(r,k.rec)):'';
-      case 'legacyShip':return r?String(numberValue(r.legacyEmbarques)):'';
-      case 'shipCol':return r?String(numberValue(r.shipmentValues?.[k.col.key]||0)):'';
-      default:{const v=src?.[c];return esc(isMoneyColumn(c)?moneyCellDisplay(v):(v??''));}
-    }
-  };
-  const itemFor=x=>{
-    const code=codeCol?String(x[codeCol]??'').trim():'',name=nameCol?String(x[nameCol]??'').trim():'';
-    return (code&&rows.find(r=>r.code&&norm(r.code)===norm(code)))||(name&&rows.find(r=>norm(r.name)===norm(name)))||null;
-  };
-  const shown=new Set();const bodyRows=[];
-  sourceRows.forEach(x=>{const r=itemFor(x);if(!r||shown.has(r.key))return;shown.add(r.key);bodyRows.push({r,src:x});});
-  rows.filter(r=>!shown.has(r.key)).forEach(r=>bodyRows.push({r,src:null}));
-  const body=bodyRows.map(({r,src})=>'<tr>'+headers.map(c=>`<td>${cellFor(r,src,c)}</td>`).join('')+'</tr>').join("");
+  const findSource=r=>sourceRows.find(x=>
+    (r.code && codeCol && norm(x[codeCol]||"")===norm(r.code)) ||
+    ((!r.code || !codeCol) && nameCol && norm(x[nameCol]||"")===norm(r.name))
+  ) || sourceRows.find(x=>nameCol && norm(x[nameCol]||"")===norm(r.name));
+  const body=rows.map(r=>{
+    const shipmentTotal=shipmentColumns.filter(col=>!col.received).reduce((a,col)=>a+numberValue(r.shipmentValues?.[col.key]||0),0);
+    const totalRow=r.trenque+r.consignacion+r.fabricacion+shipmentTotal;
+    const source=findSource(r)||{};
+    const cells=[
+      `<td>${esc(r.name)}</td>`,`<td>${esc(r.code||"—")}</td>`,
+      `<td><strong>${totalRow}</strong></td>`,`<td>${r.trenque}</td>`,
+      `<td>${r.consignacion}</td>`,`<td>${r.fabricacion}</td>`
+    ];
+    moneyCols.forEach(col=>cells.push(`<td>${esc(moneyCellDisplay(source[col]))}</td>`));
+    shipmentColumns.forEach(col=>cells.push(`<td>${numberValue(r.shipmentValues?.[col.key]||0)}</td>`));
+    return '<tr>'+cells.join('')+'</tr>';
+  }).join("");
   $("inventoryTable").innerHTML='<table data-width-key="inventory"><thead><tr>'+headers.map(h=>`<th>${esc(h)}</th>`).join("")+'</tr></thead><tbody>'+body+'</tbody></table>';
   applyColumnWidths($("inventoryTable").querySelector("table"),"inventory",headers);
   renderAvailabilityOptions();
   renderDashboard();
   if(activeTab==="trazabilidad") renderTraceability();
   if(activeTab==="reposiciones") renderReplenishmentConfig();
-  // Las ventas tomadas de consignaciones actualizan la tabla (columna «Vendidos») y la matriz por cliente.
-  if(activeTab==="consignacion") renderEntryTable("cons");
 }
 function traceDataForProduct(row){
  const matches=l=>(norm(l.code||'')===norm(row.code||'') || (!row.code&&norm(l.product)===norm(row.name)));
  const used=(type,id)=> (book.ventasConsumos||[]).filter(m=>m.sourceType===type&&String(m.sourceId||'')===String(id||'')&&((row.code&&norm(m.code)===norm(row.code))||(!row.code&&norm(m.product)===norm(row.name)))).reduce((a,m)=>a+numberValue(m.quantity),0);
  const cons=(book.consignaciones||[]).flatMap(rec=>(rec.lines||[]).filter(matches).map(l=>({client:rec.client||'Cliente sin identificar',number:rec.number||'',quantity:Math.max(0,numberValue(l.quantity)-used('consignacion',rec.id)),date:rec.date||''}))).filter(x=>x.quantity>0);
  const fabrication=(book.pedidosFabricacion||[]).flatMap(rec=>(rec.lines||[]).filter(matches).map(l=>({number:rec.number||'',quantity:Math.max(0,numberValue(l.quantity)-used('fabricacion',rec.id)),date:rec.date||''}))).filter(x=>x.quantity>0);
- const shipments=effectiveShipments().flatMap(rec=>(rec.lines||[]).filter(matches).map(l=>({number:rec.number||rec.label||'Embarque',quantity:Math.max(0,numberValue(l.quantity)-used('shipment',rec.id)),received:!!(rec.receivedAt||rec.received),date:rec.date||rec.estimatedDate||''})));
+ const shipments=(book.embarques||[]).flatMap(rec=>(rec.lines||[]).filter(matches).map(l=>({number:rec.number||rec.label||'Embarque',quantity:Math.max(0,numberValue(l.quantity)-used('shipment',rec.id)),received:!!(rec.receivedAt||rec.received),date:rec.date||rec.estimatedDate||''})));
  return {cons,fabrication,shipments};
 }
 function renderTraceability(){
@@ -2052,19 +1787,7 @@ const salesUid=()=>uid();
 function salesProductRows(){return inventoryRows();}
 function salesFindProduct(line){
  const rows=salesProductRows();
- return rows.find(r=>line.code&&r.code&&norm(r.code)===norm(line.code))||rows.find(r=>line.product&&norm(r.name)===norm(line.product));
-}
-/* Catálogo para el desplegable de ventas: un solo ítem por producto, con el código que figura en el stock. */
-function salesCatalog(){
- const inv=salesProductRows();const out=[];
- buildRequestCatalog().forEach(p=>{
-  const invRow=(p.code&&inv.find(r=>r.code&&norm(r.code)===norm(p.code)))||inv.find(r=>norm(r.name)===norm(p.name));
-  const code=p.code||invRow?.code||'';
-  const dup=out.find(x=>norm(x.name)===norm(p.name)&&(!x.code||!code||norm(x.code)===norm(code)));
-  if(dup){if(!dup.code&&code)dup.code=code;return;}
-  out.push({...p,code});
- });
- return out;
+ return rows.find(r=>line.code&&norm(r.code)===norm(line.code))||rows.find(r=>line.product&&norm(r.name)===norm(line.product));
 }
 function salesNewLine(data={}){return {id:salesUid(),product:data.product||'',code:data.code||'',invoiceDescription:data.invoiceDescription||'',quantity:Math.max(1,Math.round(Number(data.quantity)||1)),unit:data.unit||'unidades',unitPrice:Math.max(0,numberValue(data.unitPrice)),bonif:Math.max(0,numberValue(data.bonif)),ivaRate:Math.max(0,numberValue(data.ivaRate)),allocations:[]};}
 function salesLineSubtotal(l){return Math.round(numberValue(l.quantity)*numberValue(l.unitPrice)*(1-numberValue(l.bonif)/100)*100)/100;}
@@ -2209,51 +1932,38 @@ async function readSalesPdf(file){
   $('salesPdfStatus').textContent=parsed.lines.length?`PDF leído: ${pdf.numPages} página(s). Se detectaron ${parsed.lines.length} línea(s) de producto; revisá los datos.`:`PDF leído (${pdf.numPages} página(s)), pero no se identificaron productos con seguridad. Cargalos o corregilos manualmente; el texto extraído queda disponible para revisar.`;
  }catch(e){$('salesPdfStatus').textContent='No se pudo leer el PDF: '+(e?.message||e);}
 }
-/* Dos líneas son el mismo producto si coinciden por código; si alguna no tiene código, se comparan por nombre. */
-function salesLineMatches(a,b){
- const ac=String(a?.code||'').trim(),bc=String(b?.code||'').trim();
- if(ac&&bc)return norm(ac)===norm(bc);
- return !!(a?.product&&b?.product&&norm(a.product)===norm(b.product));
-}
-/* Identifica la línea por el producto del inventario (código + nombre registrados), no solo por lo que trae la factura. */
-function salesLineIdentity(line){const row=salesFindProduct(line);return row?{product:row.name,code:row.code}:{product:line.product,code:line.code};}
-function salesLedgerUsed(type,sourceId,line){const id=salesLineIdentity(line);return (book.ventasConsumos||[]).filter(m=>m.sourceType===type&&String(m.sourceId||'')===String(sourceId||'')&&salesLineMatches(id,m)).reduce((a,m)=>a+numberValue(m.quantity),0);}
+function salesLedgerUsed(type,sourceId,line){return (book.ventasConsumos||[]).filter(m=>m.sourceType===type&&String(m.sourceId||'')===String(sourceId||'')&&((line.code&&norm(m.code)===norm(line.code))||(!line.code&&norm(m.product)===norm(line.product)))).reduce((a,m)=>a+numberValue(m.quantity),0);}
+function salesLineMatches(a,b){return (a.code&&b.code&&norm(a.code)===norm(b.code))||(!a.code&&!b.code&&norm(a.product)===norm(b.product));}
 function salesSourceOptions(line){
  const row=salesFindProduct(line);if(!row)return [];
- const options=[];const ident={product:row.name,code:row.code};
+ const options=[];
  options.push({key:'trenque:',sourceType:'trenque',sourceId:'',label:'Stock Trenque Lauquen',dateLabel:'Disponible actualmente',available:Math.max(0,row.trenque)});
  let consRecNet=0;
- (book.consignaciones||[]).forEach(rec=>(rec.lines||[]).filter(l=>salesLineMatches(ident,l)).forEach(l=>{const qty=Math.max(0,numberValue(l.quantity)-salesLedgerUsed('consignacion',rec.id,line));consRecNet+=qty;if(qty>0)options.push({key:'consignacion:'+rec.id,sourceType:'consignacion',sourceId:rec.id,label:'Consignación · '+(rec.client||'Cliente sin identificar')+' · '+(rec.number||''),dateLabel:rec.date?'Fecha: '+formatDateOnly(rec.date):'Fecha no informada',available:qty});}));
+ (book.consignaciones||[]).forEach(rec=>(rec.lines||[]).filter(l=>salesLineMatches(line,l)).forEach(l=>{const qty=Math.max(0,numberValue(l.quantity)-salesLedgerUsed('consignacion',rec.id,line));consRecNet+=qty;if(qty>0)options.push({key:'consignacion:'+rec.id,sourceType:'consignacion',sourceId:rec.id,label:'Consignación · '+(rec.client||'Cliente sin identificar')+' · '+(rec.number||''),dateLabel:rec.date?'Fecha: '+formatDateOnly(rec.date):'Fecha no informada',available:qty});}));
  const legacyCons=Math.max(0,row.consignacion-consRecNet);options.push({key:'consignacion_legacy:',sourceType:'consignacion',sourceId:'legacy',label:'Consignación · saldo importado sin cliente',dateLabel:'Sin detalle de cliente',available:legacyCons});
  let fabRecNet=0;
- (book.pedidosFabricacion||[]).forEach(rec=>(rec.lines||[]).filter(l=>salesLineMatches(ident,l)).forEach(l=>{const qty=Math.max(0,numberValue(l.quantity)-salesLedgerUsed('fabricacion',rec.id,line));fabRecNet+=qty;if(qty>0)options.push({key:'fabricacion:'+rec.id,sourceType:'fabricacion',sourceId:rec.id,label:'En fabricación · '+(rec.client||'Sin cliente')+' · '+(rec.number||''),dateLabel:rec.date?'Fecha registrada: '+formatDateOnly(rec.date):'Sin fecha informada',available:qty});}));
+ (book.pedidosFabricacion||[]).forEach(rec=>(rec.lines||[]).filter(l=>salesLineMatches(line,l)).forEach(l=>{const qty=Math.max(0,numberValue(l.quantity)-salesLedgerUsed('fabricacion',rec.id,line));fabRecNet+=qty;if(qty>0)options.push({key:'fabricacion:'+rec.id,sourceType:'fabricacion',sourceId:rec.id,label:'En fabricación · '+(rec.client||'Sin cliente')+' · '+(rec.number||''),dateLabel:rec.date?'Fecha registrada: '+formatDateOnly(rec.date):'Sin fecha informada',available:qty});}));
  const legacyFab=Math.max(0,row.fabricacion-fabRecNet);options.push({key:'fabricacion_legacy:',sourceType:'fabricacion',sourceId:'legacy',label:'Fabricación · saldo importado',dateLabel:'Sin detalle de orden',available:legacyFab});
  let shipmentOptions=0;
- effectiveShipments().filter(rec=>!(rec.receivedAt||rec.received)).forEach(rec=>{
+ (book.embarques||[]).filter(rec=>!(rec.receivedAt||rec.received)).forEach(rec=>{
    const eta=rec.date||rec.estimatedDate||'';const eligible=true;
-   (rec.lines||[]).filter(l=>salesLineMatches(ident,l)).forEach(l=>{const qty=Math.max(0,numberValue(l.quantity)-salesLedgerUsed('shipment',rec.id,line));shipmentOptions++;options.push({key:'shipment:'+rec.id,sourceType:'shipment',sourceId:rec.id,label:'Embarque · '+(rec.label||rec.number||'Sin referencia'),dateLabel:eta?'Ingreso estimado: '+formatDateOnly(eta):'Fecha de ingreso no informada',available:qty,eligible,dateWarning:''});});
+   (rec.lines||[]).filter(l=>salesLineMatches(line,l)).forEach(l=>{const qty=Math.max(0,numberValue(l.quantity)-salesLedgerUsed('shipment',rec.id,line));shipmentOptions++;options.push({key:'shipment:'+rec.id,sourceType:'shipment',sourceId:rec.id,label:'Embarque · '+(rec.label||rec.number||'Sin referencia'),dateLabel:eta?'Ingreso estimado: '+formatDateOnly(eta):'Fecha de ingreso no informada',available:qty,eligible,dateWarning:''});});
  });
- const legacyShip=Math.max(0,numberValue(row.legacyEmbarques));if(legacyShip>0){shipmentOptions++;options.push({key:'shipment_legacy:',sourceType:'shipment',sourceId:'legacy',label:'Embarques · saldo importado',dateLabel:'Sin detalle de embarque',available:legacyShip,eligible:true,dateWarning:''});}
  if(!shipmentOptions)options.push({key:'shipment:none',sourceType:'shipment',sourceId:'',label:'Embarques provenientes',dateLabel:'No hay embarques pendientes para este producto',available:0,eligible:false,dateWarning:'Sin disponibilidad'});
  return options;
 }
-/* Cantidad que OTRAS líneas del MISMO producto ya tomaron de un origen (el stock de un producto no se comparte con otro). */
-function salesSelectedForSource(sourceKey,excludeLineId,line){
- const self=line||salesDraftLines.find(x=>x.id===excludeLineId);const id=self?salesLineIdentity(self):null;
- return salesDraftLines.filter(l=>l.id!==excludeLineId&&(!id||salesLineMatches(id,salesLineIdentity(l)))).reduce((sum,l)=>sum+(l.allocations||[]).filter(a=>a.key===sourceKey).reduce((x,a)=>x+numberValue(a.quantity),0),0);
-}
+function salesSelectedForSource(sourceKey,excludeLineId){return salesDraftLines.filter(l=>l.id!==excludeLineId).reduce((sum,l)=>sum+(l.allocations||[]).filter(a=>a.key===sourceKey).reduce((x,a)=>x+numberValue(a.quantity),0),0);}
 function renderSalesLines(){
  const box=$('salesLines');if(!box)return;
  if(!salesDraftLines.length)salesDraftLines=[salesNewLine()];
- const catalog = salesCatalog();
+ const catalog = buildRequestCatalog();
  box.innerHTML='<table class="request-lines"><thead><tr><th>Producto vendido</th><th>Código</th><th>Cantidad / Demanda</th><th>U. medida</th><th>Precio unit.</th><th>% Bonif.</th><th>Subtotal</th><th>Alícuota IVA (%)</th><th>Subtotal c/IVA</th><th></th></tr></thead><tbody>'+salesDraftLines.map(l=>{
-   const selected = catalog.find(p => l.code && p.code && norm(p.code)===norm(l.code)) || catalog.find(p => l.product && norm(p.name)===norm(l.product));
-   if(selected&&!l.code&&selected.code)l.code=selected.code;
-   const invoiceNote=(l.invoiceDescription&&norm(l.invoiceDescription)!==norm(selected?.name||'')?`<small class="muted" style="display:block;margin-top:4px">En la factura: ${esc(l.invoiceDescription)}</small>`:'')+(!selected&&(l.invoiceDescription||l.product)?'<small class="status error" style="display:block;margin-top:4px">No se encontró en el listado de stock: elegí el producto para completar el código.</small>':'');
+   const selected = catalog.find(p => (l.code && norm(p.code)===norm(l.code)) || (!l.code && norm(p.name)===norm(l.product)));
+   const invoiceNote=(l.invoiceDescription&&norm(l.invoiceDescription)!==norm(selected?.name||'')?`<small class="muted">En la factura: ${esc(l.invoiceDescription)}</small>`:'')+(!selected&&(l.invoiceDescription||l.product)?'<small class="status error">No se encontró en el listado de stock: elegí el producto para completar el código.</small>':'');
    return `<tr><td><select data-sales-product="${l.id}" aria-label="Elegir producto"><option value="">— Elegir producto —</option>${catalog.map(p=>`<option value="${esc(p.key)}" ${(selected?.key===p.key)?'selected':''}>${esc(p.name)}</option>`).join('')}</select>${invoiceNote}</td><td><input data-sales-code="${l.id}" value="${esc(selected?.code||l.code)}" readonly placeholder="Código automático"></td><td><input type="number" min="1" step="1" data-sales-qty="${l.id}" value="${l.quantity}"></td><td><input data-sales-unit="${l.id}" value="${esc(l.unit||'')}" style="min-width:90px"></td><td><input type="number" min="0" step="0.01" data-sales-price="${l.id}" value="${l.unitPrice}"></td><td><input type="number" min="0" max="100" step="0.01" data-sales-bonif="${l.id}" value="${numberValue(l.bonif)}" style="max-width:90px"></td><td><strong>${salesMoney(salesLineSubtotal(l))}</strong></td><td><input type="number" min="0" step="0.01" data-sales-iva="${l.id}" value="${numberValue(l.ivaRate)}" style="max-width:90px"></td><td><strong>${salesMoney(salesLineTotalIva(l))}</strong></td><td><button type="button" class="danger" data-sales-remove="${l.id}">Quitar</button></td></tr>`;
  }).join('')+'</tbody></table>';
  const find=id=>salesDraftLines.find(x=>x.id===id);
- box.querySelectorAll('[data-sales-product]').forEach(el=>el.onchange=()=>{const l=find(el.dataset.salesProduct);const p=catalog.find(x=>x.key===el.value);const inv=p?salesFindProduct({product:p.name,code:p.code}):null;l.product=inv?.name||p?.name||'';l.code=p?.code||inv?.code||'';l.allocations=[];renderSalesLines();renderSalesAllocations();});
+ box.querySelectorAll('[data-sales-product]').forEach(el=>el.onchange=()=>{const l=find(el.dataset.salesProduct);const p=catalog.find(x=>x.key===el.value);l.product=p?.name||'';l.code=p?.code||'';l.allocations=[];renderSalesLines();renderSalesAllocations();});
  box.querySelectorAll('[data-sales-qty]').forEach(el=>el.onchange=()=>{const l=find(el.dataset.salesQty);l.quantity=Math.max(1,Math.floor(Number(el.value)||1));renderSalesLines();renderSalesAllocations();});
  box.querySelectorAll('[data-sales-unit]').forEach(el=>el.onchange=()=>{find(el.dataset.salesUnit).unit=el.value.trim();});
  box.querySelectorAll('[data-sales-price]').forEach(el=>el.onchange=()=>{find(el.dataset.salesPrice).unitPrice=Math.max(0,numberValue(el.value));renderSalesLines();});
@@ -2267,7 +1977,7 @@ function renderSalesAllocations(){
  if(!salesDraftLines.length){box.innerHTML='<p class="muted">Agregá los productos de la factura.</p>';return;}
  let complete=true;const cards=salesDraftLines.map(line=>{
   const row=salesFindProduct(line);const options=salesSourceOptions(line);let chosen=0;
-  const optionHtml=options.map(o=>{const usedByOther=salesSelectedForSource(o.key,line.id,line);const available=Math.max(0,o.available-usedByOther);const current=(line.allocations||[]).find(a=>a.key===o.key);const qty=numberValue(current?.quantity);chosen+=qty;if(qty>available||(qty>0&&o.eligible===false))complete=false;
+  const optionHtml=options.map(o=>{const usedByOther=salesSelectedForSource(o.key,line.id);const available=Math.max(0,o.available-usedByOther);const current=(line.allocations||[]).find(a=>a.key===o.key);const qty=numberValue(current?.quantity);chosen+=qty;if(qty>available||(qty>0&&o.eligible===false))complete=false;
    return `<div class="sales-source"><div class="sales-source-head"><input type="checkbox" data-sales-source-check="${line.id}|${esc(o.key)}" ${qty>0?'checked':''} ${(o.eligible===false||available<=0)&&qty===0?'disabled':''}><span>${esc(o.label)}</span></div><small>${esc(o.dateLabel)} · Disponible: <strong>${available}</strong>${o.dateWarning?' · <strong>'+esc(o.dateWarning)+'</strong>':''}</small><label>Cantidad a consumir</label><input type="number" min="0" max="${available}" step="1" data-sales-source-qty="${line.id}|${esc(o.key)}" value="${qty}" ${qty>0&&o.eligible!==false?'':'disabled'}></div>`;
   }).join('');
   const invalidChosen=(line.allocations||[]).filter(a=>{const o=options.find(x=>x.key===a.key);return !o||o.eligible===false;}).reduce((n,a)=>n+numberValue(a.quantity),0);const remaining=line.quantity-(chosen-invalidChosen);if(remaining!==0)complete=false;
@@ -2500,15 +2210,11 @@ function applyPublicMode() {
   $("addAvailabilityBtn").disabled=false;
   $("clearAvailabilityBtn").disabled=false;
   $("downloadInventoryPdfBtn").disabled=false;
-  if($("downloadInventoryStockPdfBtn"))$("downloadInventoryStockPdfBtn").disabled=false;
   renderInventory();
   renderAvailabilityChart();
 }
 
-$("downloadInventoryPdfBtn").onclick=()=>printInventoryPdf(false);
-$("downloadInventoryStockPdfBtn").onclick=()=>printInventoryPdf(true);
-function printInventoryPdf(stockOnly){
-  inventoryStockOnly=!!stockOnly;
+$("downloadInventoryPdfBtn").onclick=()=>{
   renderInventory();
   // Hoja A4 horizontal; la letra se achica según la cantidad de columnas para que todas entren en el ancho de la hoja.
   const cols=$("inventoryTable").querySelectorAll("thead th").length||1;
@@ -2532,12 +2238,11 @@ function printInventoryPdf(stockOnly){
   document.getElementById("inventoryLandscapeStyle")?.remove();
   document.head.appendChild(printStyle);
   document.body.classList.add("print-inventory");
-  let cleaned=false;
-  const cleanup=()=>{if(cleaned)return;cleaned=true;document.body.classList.remove("print-inventory");printStyle.remove();if(inventoryStockOnly){inventoryStockOnly=false;renderInventory();}};
+  const cleanup=()=>{document.body.classList.remove("print-inventory");printStyle.remove();};
   window.addEventListener("afterprint",cleanup,{once:true});
   window.print();
   setTimeout(cleanup,1500);
-}
+};
 ["locTrenque","locConsignacion","locFabricacion","locEmbarques"].forEach(id=>$(id).addEventListener("change",()=>{renderInventory();}));
 
 function showProduct(product,c) {
@@ -2976,133 +2681,6 @@ function consDisplayColumns(sh,cols){
  const rest=info.filter(x=>!x.has).sort((a,b)=>a.i-b.i);
  return [...fixed,...real.map(x=>x.c),...genericWithData.map(x=>x.c),...rest.map(x=>x.c)];
 }
-/* ================================================================
-   EMBARQUES ⇄ REGISTRO DE STOCK (Registros)
-   Se importan automáticamente como embarques:
-   - Cada columna de una hoja cuyo nombre contenga «Embarque» (filas opcionales:
-     «Fecha», «Factura», «Container», «Referencia»).
-   - En la hoja de inventario, cada columna cuyo encabezado contenga «Embarque»,
-     «Container», «Contenedor» o «En tránsito».
-   Los embarques importados quedan editables en la página. Si se editan, la edición se
-   conserva hasta que la columna cambie en la hoja. Si la columna se vacía o se borra, el
-   embarque se elimina, salvo que ya esté recibido, haya abastecido ventas, tenga facturas
-   cargadas o haya sido editado: en ese caso queda registrado y se desvincula de la hoja.
-   ================================================================ */
-const SHIP_SHEET_COL_RE=/(embarque|container|contenedor|en transito|transito)/;
-function shipSheetKey(sheetName,col){return String(sheetName||'')+'::'+String(col||'');}
-function shipHash(s){let h=5381;s=String(s);for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return h.toString(36);}
-function shipMetaKind(t){
- if(!t)return '';
- if(/^fecha/.test(t)||t==='eta'||/^(ingreso|arribo|llegada)/.test(t))return 'date';
- if(t.includes('factura')||t==='invoice')return 'invoice';
- if(t.includes('container')||t.includes('contenedor'))return 'container';
- if(/^(referencia|identificacion|descripcion del embarque)/.test(t))return 'label';
- return '';
-}
-function shipSheetSources(){
- const sheets=book.sheets||[],out=[],consIdx=consSheetIndex();
- const invIdx=Math.min(Math.max(0,Number(book.productConfig?.sheet)||0),Math.max(0,sheets.length-1));
- sheets.forEach((sh,idx)=>{
-  if(idx===consIdx||!sh)return;
-  const rows=Array.isArray(sh.rows)?sh.rows:[],cols=columns(rows);if(!cols.length)return;
-  const dedicated=norm(sh.name).includes('embarque');
-  if(!dedicated&&idx!==invIdx)return;
-  const pc=book.productConfig||{};
-  const nameCol=(idx===invIdx&&pc.name&&cols.includes(pc.name))?pc.name:consFindCol(cols,['producto','productos','descripcion','articulo','nombre','clientes']);
-  const codeCol=(idx===invIdx&&pc.code&&cols.includes(pc.code))?pc.code:consFindCol(cols,['codigos','codigo','cod','sku']);
-  if(!nameCol&&!codeCol)return;
-  const fixed=[nameCol,codeCol].filter(Boolean);
-  const shipCols=cols.filter(c=>{
-   if(fixed.includes(c))return false;const n=norm(c);
-   if(dedicated)return !/^(resumen|total|observacion|unidad|precio|costo)/.test(n)&&!(typeof isMoneyColumn==='function'&&isMoneyColumn(c));
-   return SHIP_SHEET_COL_RE.test(n);
-  });
-  out.push({sheetName:sh.name,rows,nameCol,codeCol,shipCols});
- });
- return out;
-}
-function shipSheetColumnData(src,col){
- const lines=[];let date='',invoiceNumber='',container='',label='';
- src.rows.forEach(r=>{
-  const code=src.codeCol?String(r[src.codeCol]??'').trim():'';
-  const tag=src.nameCol?norm(r[src.nameCol]):'';
-  const kind=!code?shipMetaKind(tag):'';
-  if(kind){const v=String(r[col]??'').trim();if(!v)return;
-   if(kind==='date')date=consToISO(v)||shipDayMonthToISO(v)||date;else if(kind==='invoice')invoiceNumber=v;else if(kind==='container')container=v;else label=v;return;}
-  const qty=numberValue(r[col]);if(!(qty>0))return;
-  const product=src.nameCol?String(r[src.nameCol]??'').trim():'';
-  if(!product&&!code)return;
-  const ex=lines.find(l=>(code&&norm(l.code)===norm(code))||(!code&&norm(l.product)===norm(product)));
-  if(ex)ex.quantity+=qty;else lines.push({productKey:'',product:product||code,code,quantity:qty});
- });
- if(!date){const f=shipmentDateFrom(col)[0];date=f?f.v:shipDayMonthToISO(col);}
- return {date,invoiceNumber,container,label,lines};
-}
-/* Fecha «día/mes» sin año (ej. «Embarque 01/12»): se toma el año que deja la fecha más cerca de hoy. */
-function shipDayMonthToISO(str){
- const m=String(str||'').match(/(?:^|[^\d])(\d{1,2})\s*[\/.-]\s*(\d{1,2})(?![\/.-]?\d)/);if(!m)return '';
- const d=Number(m[1]),mo=Number(m[2]);if(!(d>=1&&d<=31&&mo>=1&&mo<=12))return '';
- const today=new Date();today.setHours(0,0,0,0);let best='',bestDiff=Infinity;
- for(const y of [today.getFullYear()-1,today.getFullYear(),today.getFullYear()+1]){
-  const dt=new Date(y,mo-1,d);if(dt.getMonth()!==mo-1)continue;
-  const diff=Math.abs(dt-today);if(diff<bestDiff){bestDiff=diff;best=`${y}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}`;}
- }
- return best;
-}
-function shipSnapshot(d){return [d.date,d.invoiceNumber,d.container,d.label,consLinesKey(d.lines)].join('#');}
-let shipSyncing=false;
-var shipSyncPendingSave=false;
-function syncShipmentsFromSheets(){
- if(shipSyncing||!book||!Array.isArray(book.sheets))return false;
- shipSyncing=true;let changed=false;
- try{
-  if(!Array.isArray(book.embarques))book.embarques=[];
-  const ignored=new Set(Array.isArray(book.embarquesIgnorados)?book.embarquesIgnorados:[]);
-  const usedBySales=id=>(book.ventasConsumos||[]).some(m=>m.sourceType==='shipment'&&String(m.sourceId||'')===String(id));
-  const seen=new Set();
-  for(const src of shipSheetSources()){
-   for(const col of src.shipCols){
-    const key=shipSheetKey(src.sheetName,col),d=shipSheetColumnData(src,col);
-    if(!d.lines.length||ignored.has(key))continue;
-    seen.add(key);
-    const snap=shipSnapshot(d);
-    let rec=book.embarques.find(r=>r.sheetKey===key);
-    // Columna que había quedado desvinculada (por ejemplo, vaciada y vuelta a cargar) y no fue recibida: se vuelve a vincular.
-    if(!rec){rec=book.embarques.find(r=>r.sheetKeyDetached===key&&!(r.receivedAt||r.received));if(rec){rec.sheetKey=key;delete rec.sheetKeyDetached;rec.sheetSnapshot='';changed=true;}}
-    // El mismo embarque (misma etiqueta y fecha) ya registrado desde otra hoja: se vincula en lugar de duplicarlo.
-    if(!rec){rec=book.embarques.find(r=>r.origin==='sheet'&&!r.sheetKey&&r.sheetKeyDetached&&norm(r.label||r.sheetColumn||'')===norm(d.label||String(col))&&String(r.date||r.estimatedDate||'')===String(d.date||''));if(rec){rec.sheetKey=key;delete rec.sheetKeyDetached;changed=true;if(!(rec.receivedAt||rec.received))rec.sheetSnapshot='';continue;}}
-    if(!rec){
-     let id='shs_'+shipHash(key);if(book.embarques.some(r=>String(r.id)===id))id='shs_'+shipHash(key+'|'+snap);
-     if(book.embarques.some(r=>String(r.id)===id))continue;
-     book.embarqueCounter=(Number(book.embarqueCounter)||0)+1;
-     book.embarques.push({id,number:'EMB-'+String(book.embarqueCounter).padStart(5,'0'),operation:'Embarque',client:'',date:d.date,estimatedDate:d.date,label:d.label||String(col),invoiceNumber:d.invoiceNumber,container:d.container,instances:shipmentDefaultInstances(),createdAt:new Date().toISOString(),createdBy:'Registro de stock',lines:d.lines,origin:'sheet',sheetKey:key,sheetName:src.sheetName,sheetColumn:col,sheetSnapshot:snap});
-     changed=true;continue;
-    }
-    if(rec.sheetSnapshot===snap||rec.receivedAt||rec.received)continue;
-    // La columna cambió en la hoja: se actualiza el embarque (sin borrar datos cargados en la página que la hoja no trae).
-    rec.lines=d.lines;
-    if(d.date){rec.date=d.date;rec.estimatedDate=d.date;}
-    if(d.invoiceNumber)rec.invoiceNumber=d.invoiceNumber;
-    if(d.container)rec.container=d.container;
-    if(d.label)rec.label=d.label;
-    rec.sheetSnapshot=snap;rec.sheetUpdatedAt=new Date().toISOString();
-    delete entryDrafts['se'+rec.id];
-    changed=true;
-   }
-  }
-  // Columnas que ya no existen o quedaron vacías.
-  book.embarques=book.embarques.filter(rec=>{
-   if(!rec.sheetKey||seen.has(rec.sheetKey))return true;
-   const keep=!!(rec.receivedAt||rec.received)||usedBySales(rec.id)||(rec.instances||[]).some(i=>i.doc)||!!rec.updatedAt;
-   changed=true;
-   if(keep){rec.sheetKeyDetached=rec.sheetKey;delete rec.sheetKey;return true;}
-   delete entryDrafts['se'+rec.id];return false;
-  });
- }catch(e){console.warn('No se pudieron sincronizar los embarques del registro de stock:',e);}
- finally{shipSyncing=false;}
- return changed;
-}
-function syncSheetsToPage(){const a=syncConsignments();const b=syncShipmentsFromSheets();return a||b;}
 const ENTRY_CONFIG={
  cons:{linesId:'consLines',statusId:'consStatus',productsKey:'consignaciones',counterKey:'consignacionCounter',prefix:'CON',operation:'Productos en consignación',tableId:'consTable',clientId:'consClient',dateId:'consDate',title:'consignación'},
  pedido:{linesId:'pedidoLines',statusId:'pedidoStatus',productsKey:'pedidosFabricacion',counterKey:'pedidoCounter',prefix:'FAB',operation:'Pedido de fabricación',tableId:'pedidoTable',clientId:'pedidoClient',dateId:'pedidoDate',title:'pedido de fabricación'},
@@ -3244,35 +2822,16 @@ function renderConsignmentMatrix(){
     columns.map(c=>`<td class="cons-matrix-qty">${numberValue(item.quantities[c.key]||0)||'—'}</td>`).join('')+'</tr>').join('');
   box.innerHTML='<table class="consignment-matrix-table"><thead>'+header+'</thead><tbody>'+body+'</tbody></table>';
 }
-/* Columna «Vendidos» de Consignaciones registradas: ventas tomadas de esta consignación (qué, cuántos y cuándo)
-   y lo que todavía queda en consignación. La columna «Productos y cantidades» conserva la consignación inicial. */
-function consSoldCell(rec){
- const moves=(book.ventasConsumos||[]).filter(m=>m.sourceType==='consignacion'&&String(m.sourceId||'')===String(rec.id||''));
- const keyOf=(code,product)=>String(code||'').trim()?'c:'+norm(code):'n:'+norm(product);
- const sale=id=>(salesRecords||[]).find(s=>String(s.id)===String(id));
- const saleDate=m=>{const s=sale(m.saleId);return s?.invoiceDate||String(m.createdAt||s?.createdAt||'').slice(0,10);};
- const sold=moves.map(m=>({m,date:saleDate(m)})).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
- const soldByKey=new Map();moves.forEach(m=>{const k=keyOf(m.code,m.product);soldByKey.set(k,(soldByKey.get(k)||0)+numberValue(m.quantity));});
- const initial=new Map();
- (rec.lines||[]).forEach(l=>{const k=keyOf(l.code,l.product);const it=initial.get(k)||{product:l.product,code:l.code,qty:0};it.qty+=numberValue(l.quantity);initial.set(k,it);});
- const left=[...initial.entries()].map(([k,it])=>({...it,left:Math.max(0,it.qty-(soldByKey.get(k)||0))}));
- const totalLeft=left.reduce((a,x)=>a+x.left,0);
- if(!sold.length)return '<span class="muted">Sin ventas registradas.<br>Quedan en consignación todas las unidades.</span>';
- const soldHtml='<span class="cons-sold-title">Vendidos</span><ul class="cons-sold-list">'+sold.map(({m,date})=>{const s=sale(m.saleId);
-   return `<li>${esc(m.product||'Producto')}${m.code?' ('+esc(m.code)+')':''} — <strong>${esc(numberValue(m.quantity))}</strong><br><span class="cons-sold-date">Fecha: ${esc(date?formatDateOnly(date):'—')}${s?.number?' · Venta '+esc(s.number):''}${s?.client?' · '+esc(s.client):''}</span></li>`;}).join('')+'</ul>';
- const leftHtml='<div class="cons-left"><strong>Quedan en consignación</strong>'+(totalLeft?left.map(x=>`<div class="${x.left?'':'cons-left-zero'}">${esc(x.product)}${x.code?' ('+esc(x.code)+')':''} — ${x.left}${x.left?'':' (vendido todo)'}</div>`).join(''):'<div>No quedan productos en consignación: se vendió todo.</div>')+'</div>';
- return soldHtml+leftHtml;
-}
 function renderEntryTable(type){
  if(type==='shipment'){renderShipmentRegistry();return;}
  const cfg=ENTRY_CONFIG[type],box=$(cfg.tableId);if(!box)return;const records=[...(book[cfg.productsKey]||[])].sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)));
  if(!records.length){box.innerHTML='<p class="muted" style="padding:12px">Todavía no hay registros.</p>';return;}
- let html='<table class="request-lines"><thead><tr><th>N.º</th><th>Operación</th><th>Cliente / referencia</th><th>Fecha solicitada / estimada</th><th>Fecha y hora de registro</th><th>Productos y cantidades</th>'+(type==='cons'?'<th>Vendidos</th>':'')+'<th>'+(type==='shipment'?'Recibido':'Acción')+'</th></tr></thead><tbody>';
+ let html='<table class="request-lines"><thead><tr><th>N.º</th><th>Operación</th><th>Cliente / referencia</th><th>Fecha solicitada / estimada</th><th>Fecha y hora de registro</th><th>Productos y cantidades</th><th>'+(type==='shipment'?'Recibido':'Acción')+'</th></tr></thead><tbody>';
  records.forEach(r=>{const detail=(r.lines||[]).map(l=>`${esc(l.product)}${l.code?' ('+esc(l.code)+')':''} — ${esc(l.quantity)}`).join('<br>');
    let action='';
    if(type==='shipment') action=`<label style="display:flex;align-items:center;gap:7px;white-space:nowrap"><input type="checkbox" data-shipment-received="${esc(r.id)}" ${r.receivedAt||r.received?'checked':''}> ${r.receivedAt||r.received?'Recibido':'Marcar recibido'}</label>${r.receivedAt?`<small class="muted">${esc(formatRequestDate(r.receivedAt))}</small>`:''}`;
    else action=`<button class="danger" data-entry-delete="${type}:${esc(r.id)}">Eliminar</button>`;
-   html+=`<tr ${type==='shipment'&&(r.receivedAt||r.received)?'style="opacity:.72"':''}><td>${esc(r.number)}</td><td>${esc(r.operation)}</td><td>${esc(r.client||r.label||'—')}</td><td>${esc(formatDateOnly(r.date||r.estimatedDate))}</td><td>${esc(formatRequestDate(r.createdAt))}</td><td>${detail}</td>${type==='cons'?`<td>${consSoldCell(r)}</td>`:''}<td>${action}</td></tr>`;
+   html+=`<tr ${type==='shipment'&&(r.receivedAt||r.received)?'style="opacity:.72"':''}><td>${esc(r.number)}</td><td>${esc(r.operation)}</td><td>${esc(r.client||r.label||'—')}</td><td>${esc(formatDateOnly(r.date||r.estimatedDate))}</td><td>${esc(formatRequestDate(r.createdAt))}</td><td>${detail}</td><td>${action}</td></tr>`;
  });
  box.innerHTML=html+'</tbody></table>';
  if(type==='cons')renderConsignmentMatrix();
@@ -3340,7 +2899,6 @@ function shipmentConsumed(rec){
 }
 function renderShipmentRegistry(){
  const box=$('shipmentTable');if(!box)return;
- const dupMap=shipmentDuplicateMap();
  const records=[...(book.embarques||[])].sort((a,b)=>{const ra=!!(a.receivedAt||a.received),rb=!!(b.receivedAt||b.received);if(ra!==rb)return ra?1:-1;return String(b.createdAt||'').localeCompare(String(a.createdAt||''));});
  if(!records.length){box.innerHTML='<p class="muted" style="padding:12px">Todavía no hay embarques registrados.</p>';return;}
  box.innerHTML=records.map(rec=>{
@@ -3348,8 +2906,7 @@ function renderShipmentRegistry(){
   const key='se'+id;ENTRY_CONFIG[key]={linesId:'shipEditLines_'+id};
   if(!entryDrafts[key])entryDrafts[key]=(rec.lines||[]).map(l=>({productKey:l.productKey||'',product:l.product,code:l.code||'',quantity:l.quantity}));
   const loaded=instances.filter(i=>i.doc).length;
-  const dupOf=dupMap.get(id);
-  const products=(dupOf?`<p class="status error" style="margin:0 0 6px">Duplicado de ${esc(dupOf.number||'otro embarque')} (mismo embarque importado desde otra hoja). No se cuenta en el stock.</p>`:'')+(rec.lines||[]).map(l=>`${esc(l.product)}${l.code?' ('+esc(l.code)+')':''} — ${esc(l.quantity)}`).join('<br>');
+  const products=(rec.lines||[]).map(l=>`${esc(l.product)}${l.code?' ('+esc(l.code)+')':''} — ${esc(l.quantity)}`).join('<br>');
   const receivedBox=`<label style="display:flex;align-items:center;gap:7px;white-space:nowrap"><input type="checkbox" data-shipment-received="${rid}" ${received?'checked':''}> ${received?'Recibido':'Marcar recibido'}</label>${rec.receivedAt?`<small class="muted">${esc(formatRequestDate(rec.receivedAt))}${rec.receivedBy?' · '+esc(rec.receivedBy):''}</small>`:''}`;
   const instRows=instances.map((inst,i)=>{
    const iid=esc(inst.id),doc=inst.doc,ref=`${rid}|${iid}`;
@@ -3361,9 +2918,7 @@ function renderShipmentRegistry(){
   return `<article class="ship-record ${received?'is-received':''}" data-ship="${rid}">
    <div class="ship-head"><div><h3>${esc(rec.number||'Embarque')}${rec.label?' · '+esc(rec.label):''}<span class="ship-badge">${received?'Recibido':'Pendiente'}</span></h3>
     <div class="ship-meta">N.º de factura: <strong>${esc(rec.invoiceNumber||'—')}</strong> · Container: <strong>${esc(rec.container||'—')}</strong> · Fecha estimada de ingreso: <strong>${esc(formatDateOnly(rec.date||rec.estimatedDate))}</strong> · Facturas cargadas: <strong>${loaded}/${instances.length}</strong></div>
-    ${rec.origin==='sheet'?`<div><small class="ship-origin">${rec.sheetKey?`Importado automáticamente del registro de stock · hoja «${esc(rec.sheetName||'')}» · columna «${esc(rec.sheetColumn||'')}»`:`Importado del registro de stock (columna «${esc(rec.sheetColumn||'')}», ya desvinculada de la hoja)`}${rec.sheetUpdatedAt?' · Actualizado desde la hoja: '+esc(formatRequestDate(rec.sheetUpdatedAt)):''}</small></div>`:''}
     <div><small class="muted">Registrado: ${esc(formatRequestDate(rec.createdAt))}${rec.createdBy?' · '+esc(rec.createdBy):''}${rec.updatedAt?' · Última edición: '+esc(formatRequestDate(rec.updatedAt))+(rec.updatedBy?' · '+esc(rec.updatedBy):''):''}</small></div>
-    ${!(rec.date||rec.estimatedDate)?'<div><small class="status error">Sin fecha estimada de ingreso: no figura en el calendario ni en «Próximos embarques». Cargala en «Ver y editar registro».</small></div>':''}
     <div style="margin-top:6px">${products||'<span class="muted">Sin productos</span>'}</div></div>
     <div>${receivedBox}</div></div>
    <details data-ship-details="${rid}" ${shipmentOpen.has(id)?'open':''}><summary>Ver y editar registro e instancias de facturación</summary>
@@ -3444,17 +2999,14 @@ async function shipmentCancel(id,btn){
   '• Se elimina su registro completo y deja de figurar en el stock'+(received?' (ya estaba recibido: sus cantidades se restan de Trenque Lauquen).':'.'),
   docs.length?`• Se borran ${docs.length} factura(s) PDF cargadas en sus instancias.`:'• No tiene facturas cargadas.',
   moves.length?`• Se quitan las asignaciones de stock que tomaron unidades de este embarque en: ${saleNames.join(', ')}. Esas ventas siguen registradas, pero esas unidades ya no se descuentan de ningún origen.`:'• Ninguna venta tomó unidades de este embarque.',
-  ...(rec.sheetKey?[`• Viene del registro de stock (hoja «${rec.sheetName}», columna «${rec.sheetColumn}»): no se volverá a importar aunque la columna siga cargada.`]:[]),
   '','Esta acción no se puede deshacer.'];
  if(!confirm(lines.join('\n')))return;
  if(btn){btn.disabled=true;btn.textContent='Cancelando…';}
- const prevShipments=[...(book.embarques||[])],prevMoves=[...(book.ventasConsumos||[])],prevIgnored=Array.isArray(book.embarquesIgnorados)?[...book.embarquesIgnorados]:[];
- const sheetKey=rec.sheetKey||rec.sheetKeyDetached;
- if(sheetKey)book.embarquesIgnorados=[...new Set([...prevIgnored,sheetKey])];
+ const prevShipments=[...(book.embarques||[])],prevMoves=[...(book.ventasConsumos||[])];
  book.embarques=prevShipments.filter(r=>String(r.id)!==String(id));
  book.ventasConsumos=prevMoves.filter(m=>!(m.sourceType==='shipment'&&String(m.sourceId||'')===String(id)));
  try{await saveBook();}
- catch(e){book.embarques=prevShipments;book.ventasConsumos=prevMoves;book.embarquesIgnorados=prevIgnored;shipmentSetMsg(id,'No se pudo cancelar el embarque: '+e.message,true);renderShipmentRegistry();return;}
+ catch(e){book.embarques=prevShipments;book.ventasConsumos=prevMoves;shipmentSetMsg(id,'No se pudo cancelar el embarque: '+e.message,true);renderShipmentRegistry();return;}
  if(docs.length){const {error}=await sb.storage.from(SHIP_BUCKET).remove(docs);if(error)console.warn('Embarque cancelado, pero no se pudieron borrar algunos PDF:',error.message);}
  delete entryDrafts['se'+id];delete shipmentMsgs[id];shipmentOpen.delete(String(id));
  renderShipmentRegistry();renderShipmentCards();renderInventory();
@@ -3466,9 +3018,7 @@ async function shipmentSaveEdits(id,root,btn){
  if(!currentUser){shipmentSetMsg(id,'Tenés que iniciar sesión para editar embarques.',true);return;}
  const field=k=>root.querySelector(`[data-ship-field="${k}"]`)?.value.trim()||'';
  const invoiceNumber=field('invoiceNumber'),container=field('container'),date=field('date'),label=field('label');
- // Los embarques importados del registro de stock pueden no traer factura ni container: se completan cuando se conozcan.
- if(rec.origin==='sheet'){if(!date){shipmentSetMsg(id,'Completá la fecha estimada de ingreso.',true);return;}}
- else if(!invoiceNumber||!container||!date){shipmentSetMsg(id,'Completá N.º de factura, container y fecha estimada de ingreso.',true);return;}
+ if(!invoiceNumber||!container||!date){shipmentSetMsg(id,'Completá N.º de factura, container y fecha estimada de ingreso.',true);return;}
  const draft=entryDrafts['se'+id]||[];
  const lines=draft.map(l=>({product:l.product,code:l.code||'',quantity:Math.max(1,Math.floor(Number(l.quantity)||1)),productKey:l.productKey})).filter(l=>l.product);
  if(!lines.length||lines.length!==draft.length){shipmentSetMsg(id,'Elegí un producto válido en cada fila de productos.',true);return;}
@@ -3500,6 +3050,220 @@ async function shipmentUploadInvoice(rec,inst,file){
  shipmentSetMsg(id,date?`Factura de «${inst.name}» cargada. Fecha leída del PDF: ${formatDateOnly(date)}.`:`Factura de «${inst.name}» cargada, pero no se pudo leer la fecha: ingresala a mano.`,!date);
  renderShipmentRegistry();
 }
+/* ================================================================
+   PRODUCTOS DE EMBARQUES: facturas del proveedor (PDF) → productos y cantidades,
+   con el nombre en español (TurboFlit) tomado de un PDF de referencia o cargado a mano.
+   ================================================================ */
+const PE_BUCKET='embarques-facturas';
+let peDraft=null;let peSearch='';
+function peState(){if(!book.productosEmbarque||typeof book.productosEmbarque!=='object')book.productosEmbarque={};const st=book.productosEmbarque;if(!Array.isArray(st.facturas))st.facturas=[];if(!st.manual||typeof st.manual!=='object')st.manual={};return st;}
+function peKey(name){return norm(name).replace(/[^a-z0-9ñ*\/]+/g,' ').trim();}
+/* Lectura de facturas de proveedor (Commercial Invoice / Packing List): producto y cantidad */
+const PE_QTY_RE=/^\s*(\d[\d.,]*)\s*(pieces?|pcs?\.?|pc|sets?|rolls?|units?|unidades|unid\.?|pairs?|meters?|mts?|m|kgs?|boxes|box|cartons?|ctns?|bags?|coils?|sheets?|pallets?)\s*$/i;
+function peIsName(s){const t=String(s||'').trim();return t.length>=2&&/[A-Z]/.test(t)&&!/[a-z]/.test(t)&&/^[A-Z0-9][A-Z0-9 \-\*\/\.&,()"'#+]*$/.test(t)&&!/^(MADE IN|N\/M|TOTAL|FOB|CIF|USD|PACKAGES?|NCM)\b/.test(t)&&!/^\d+$/.test(t);}
+function peCleanName(s){return String(s||'').replace(/\s+/g,' ').replace(/\s*-\s*/g,'-').replace(/-$/,'').trim();}
+function peParsePage(items){
+ const it=items.map(i=>({s:String(i.s||'').trim(),x:i.x,y:i.y,w:i.w||0})).filter(i=>i.s);
+ let qs=it.map(i=>{const m=i.s.match(PE_QTY_RE);return m?{...i,qty:Number(m[1].replace(/\.(?=\d{3}\b)/g,'').replace(',','.')),unit:m[2].toLowerCase().replace(/\.$/,'')}:null;}).filter(Boolean);
+ if(!qs.length)return [];
+ // Columna de cantidades: x más frecuente (±15)
+ const counts={};qs.forEach(q=>{const k=Math.round(q.x/10);counts[k]=(counts[k]||0)+1;});
+ const modeX=Number(Object.entries(counts).sort((a,b)=>b[1]-a[1])[0][0])*10;
+ qs=qs.filter(q=>Math.abs(q.x-modeX)<=20).sort((a,b)=>b.y-a.y);
+ // Comienzo de la columna de descripción: x más frecuente de renglones "1. ..." en minúscula
+ const descXs=it.filter(i=>/^\d+[.)]\s*\S/.test(i.s)&&/[a-z]/.test(i.s)&&i.x<modeX).map(i=>i.x);
+ const descX=descXs.length?descXs.sort((a,b)=>a-b)[Math.floor(descXs.length/2)]-2:modeX;
+ const names=it.filter(i=>peIsName(i.s)&&i.x<descX&&i.x+i.w<=descX+40);
+ const out=[];
+ qs.forEach((q,k)=>{
+  const up=k>0?(qs[k-1].y+q.y)/2:q.y+14;
+  const down=k<qs.length-1?(q.y+qs[k+1].y)/2:q.y-14;
+  const cand=names.filter(n=>n.y<=up&&n.y>down);
+  let name='';
+  if(cand.length){
+   const maxC=Math.max(...cand.map(n=>n.x+n.w/2));
+   const pick=cand.filter(n=>n.x+n.w/2>=maxC-25).sort((a,b)=>b.y-a.y||a.x-b.x);
+   name=peCleanName(pick.map(n=>n.s).join(' '));
+  }
+  out.push({name:name||'(sin nombre)',quantity:q.qty,unit:q.unit});
+ });
+ return out;
+}
+function peParseSupplier(pages){
+ const all=[];const seen=[];
+ pages.forEach(p=>{
+  const items=peParsePage(p.items);if(!items.length)return;
+  const sig=items.map(i=>i.quantity+i.unit).join('|');
+  if(seen.includes(sig))return; // misma lista repetida (Commercial Invoice + Packing List)
+  seen.push(sig);all.push(...items);
+ });
+ return all;
+}
+
+async function pePdfPages(file){
+ if(!window.pdfjsLib)throw new Error('No se pudo cargar el lector PDF.');
+ pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+ const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;const pages=[];
+ for(let n=1;n<=pdf.numPages;n++){const c=await (await pdf.getPage(n)).getTextContent();pages.push({items:c.items.filter(i=>String(i.str||'').trim()).map(i=>({s:i.str,x:Math.round(i.transform?.[4]||0),y:Math.round(i.transform?.[5]||0),w:Math.round(i.width||0)}))});}
+ return pages;
+}
+function peRows(pages){
+ const rows=[];
+ pages.forEach(p=>{const m=new Map();p.items.forEach(i=>{const y=Math.round(i.y/3)*3;if(!m.has(y))m.set(y,[]);m.get(y).push(i);});
+  [...m.entries()].sort((a,b)=>b[0]-a[0]).forEach(([,its])=>rows.push(its.sort((a,b)=>a.x-b.x).map(i=>String(i.s).trim()).join(' ').replace(/\s+/g,' ').trim()));});
+ return rows.filter(Boolean);
+}
+function peHeaderInfo(pages){
+ const p=pages[0]||{items:[]};const it=p.items;
+ const below=(re)=>{const lab=it.find(i=>re.test(String(i.s)));if(!lab)return '';const inline=String(lab.s).replace(re,'').replace(/^[\s.:#]+/,'').trim();if(inline)return inline;
+  const c=it.filter(i=>i!==lab&&i.y<lab.y&&lab.y-i.y<=30&&Math.abs(i.x-lab.x)<=25&&/\d/.test(i.s)).sort((a,b)=>b.y-a.y)[0];return c?String(c.s).replace(/\s+/g,'').trim():'';};
+ const number=below(/^(?:C\/I|COMMERCIAL\s+INVOICE|INVOICE|P\/I|PROFORMA\s+INVOICE)\s*(?:NO|N[º°]|NUMBER|#)\.?\s*:?/i);
+ const iss=it.findIndex(i=>/^(ISSUER|SELLER|SHIPPER|EXPORTER|VENDEDOR)\b/i.test(String(i.s).trim()));
+ let supplier='';if(iss>=0){const lab=it[iss];const nx=it.filter(i=>i.y<lab.y&&lab.y-i.y<=12&&Math.abs(i.x-lab.x)<=40).sort((a,b)=>b.y-a.y)[0];supplier=nx?String(nx.s).trim():'';}
+ const text=peRows(pages).join('\n');
+ return {number,supplier,date:shipmentInvoiceDate(text)};
+}
+/* Nombres en español: 1) PDF con la misma lista de productos (mismo orden y cantidades); 2) renglones con el nombre del proveedor y al lado el nombre en español. */
+function peSpanishMap(){
+ const st=peState(),es=st.espanol,map=new Map();if(!es)return map;
+ const known=[...new Set(st.facturas.flatMap(f=>(f.items||[]).map(i=>i.name)))];
+ const items=Array.isArray(es.items)?es.items:[];
+ if(items.length){
+  st.facturas.forEach(f=>{const fi=f.items||[];if(!fi.length)return;
+   const n=Math.min(fi.length,items.length);let same=0;for(let k=0;k<n;k++)if(numberValue(fi[k].quantity)===numberValue(items[k].quantity))same++;
+   if(n>=2&&same/Math.max(fi.length,items.length)>=0.8)for(let k=0;k<n;k++){const key=peKey(fi[k].name);if(!map.has(key)&&peKey(items[k].name)!==key)map.set(key,items[k].name);}
+  });
+ }
+ const rows=Array.isArray(es.rows)?es.rows:[];const used=new Set();
+ known.filter(nm=>!map.has(peKey(nm))).sort((a,b)=>b.length-a.length).forEach(nm=>{
+  const pat=new RegExp('(^|[^A-Za-z0-9])'+nm.trim().split(/[\s-]+/).map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('[\\s-]*')+'(?=$|[^A-Za-z0-9])','i');
+  for(let r=0;r<rows.length;r++){
+   if(used.has(r)||!pat.test(rows[r]))continue;
+   let rest=rows[r].replace(pat,'$1').replace(/\b\d[\d.,]*\s*(pieces?|pcs?|sets?|rolls?|unidades|piezas|juegos|rollos|u\.?)\b/gi,'').replace(/^[\s\-–—:|=>→.,;·]+|[\s\-–—:|=>→.,;·]+$/g,'').trim();
+   if(!/[A-Za-zÁÉÍÓÚÑáéíóúñ]{2,}/.test(rest)&&rows[r+1]&&!known.some(k=>new RegExp(k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i').test(rows[r+1])))rest=rows[r+1].replace(/^[\s\-–—:|=>→.,;·]+|[\s\-–—:|=>→.,;·]+$/g,'').trim();
+   if(/[A-Za-zÁÉÍÓÚÑáéíóúñ]{2,}/.test(rest)){map.set(peKey(nm),rest);used.add(r);break;}
+  }
+ });
+ return map;
+}
+function peSpanishFor(name,auto){const st=peState(),k=peKey(name);if(Object.prototype.hasOwnProperty.call(st.manual,k))return {es:st.manual[k],src:'manual'};const a=auto.get(k);return a?{es:a,src:'pdf'}:{es:'',src:''};}
+function peAggregate(){
+ const st=peState(),agg=new Map();
+ st.facturas.forEach(f=>(f.items||[]).forEach(i=>{const k=peKey(i.name);if(!k)return;const a=agg.get(k)||{key:k,name:i.name,qty:0,units:new Set(),invoices:new Set()};a.qty+=numberValue(i.quantity);if(i.unit)a.units.add(i.unit);a.invoices.add(f.number||f.fileName);agg.set(k,a);}));
+ return [...agg.values()].sort((a,b)=>a.name.localeCompare(b.name,'es'));
+}
+function renderProductosEmbarque(){
+ const st=peState();if(!$('peInvoices'))return;
+ const isAdmin=isAdminUser();
+ // Borrador de la factura que se está cargando
+ const dbox=$('peDraft');
+ if(!peDraft){dbox.innerHTML='';}
+ else{
+  dbox.innerHTML=`<div class="form-grid"><div><label>N.º de factura</label><input id="peNumber" value="${esc(peDraft.number)}"></div><div><label>Fecha de la factura</label><input id="peDate" type="date" value="${esc(peDraft.date)}"></div><div><label>Proveedor</label><input id="peSupplier" value="${esc(peDraft.supplier)}"></div></div>
+  <p class="muted">Se leyeron ${peDraft.items.length} producto(s) de «${esc(peDraft.fileName)}». Revisá nombres y cantidades antes de registrar.</p>
+  <div class="table-wrap"><table><thead><tr><th>#</th><th>Producto (según proveedor)</th><th>Cantidad</th><th>Unidad</th><th></th></tr></thead><tbody>${peDraft.items.map((i,k)=>`<tr><td>${k+1}</td><td><input data-pe-dname="${k}" value="${esc(i.name)}" style="min-width:280px"></td><td><input type="number" min="0" step="any" data-pe-dqty="${k}" value="${esc(i.quantity)}" style="max-width:110px"></td><td><input data-pe-dunit="${k}" value="${esc(i.unit||'')}" style="max-width:110px"></td><td><button type="button" class="danger" data-pe-drem="${k}">Quitar</button></td></tr>`).join('')}</tbody></table></div>
+  <div class="toolbar"><button type="button" class="secondary" id="peAddRow">Agregar producto</button><button type="button" class="secondary" id="peCancel">Descartar</button><button type="button" id="peRegister">Registrar factura</button></div>`;
+  dbox.querySelectorAll('[data-pe-dname]').forEach(el=>el.onchange=()=>{peDraft.items[+el.dataset.peDname].name=el.value.trim();});
+  dbox.querySelectorAll('[data-pe-dqty]').forEach(el=>el.onchange=()=>{peDraft.items[+el.dataset.peDqty].quantity=numberValue(el.value);});
+  dbox.querySelectorAll('[data-pe-dunit]').forEach(el=>el.onchange=()=>{peDraft.items[+el.dataset.peDunit].unit=el.value.trim();});
+  dbox.querySelectorAll('[data-pe-drem]').forEach(el=>el.onclick=()=>{peDraft.items.splice(+el.dataset.peDrem,1);renderProductosEmbarque();});
+  $('peAddRow').onclick=()=>{peDraft.items.push({name:'',quantity:1,unit:'pieces'});renderProductosEmbarque();};
+  $('peCancel').onclick=()=>{peDraft=null;$('peFile').value='';$('peStatus').textContent='';renderProductosEmbarque();};
+  $('peRegister').onclick=peRegisterInvoice;
+ }
+ // PDF en español
+ const es=st.espanol;
+ $('peSpanishInfo').innerHTML=es?`Archivo cargado: <strong>${esc(es.fileName)}</strong> · ${esc(formatRequestDate(es.uploadedAt))}${es.uploadedBy?' · '+esc(es.uploadedBy):''} <button type="button" class="secondary" id="peSpanishView">Ver PDF</button>`:'<span class="muted">Todavía no se cargó el PDF con los nombres en español.</span>';
+ if($('peSpanishView'))$('peSpanishView').onclick=()=>peOpenPdf(es.path);
+ // Facturas registradas
+ const inv=[...st.facturas].sort((a,b)=>String(b.uploadedAt||'').localeCompare(String(a.uploadedAt||'')));
+ $('peInvoices').innerHTML=!inv.length?'<p class="muted" style="padding:12px">Todavía no hay facturas registradas.</p>':`<table><thead><tr><th>N.º de factura</th><th>Fecha</th><th>Proveedor</th><th>Archivo</th><th>Productos</th><th>Unidades</th><th>Registrada</th><th>Acciones</th></tr></thead><tbody>${inv.map(f=>`<tr><td><strong>${esc(f.number||'—')}</strong></td><td>${esc(formatDateOnly(f.date))}</td><td>${esc(f.supplier||'—')}</td><td>${esc(f.fileName||'')}</td><td>${(f.items||[]).length}</td><td>${(f.items||[]).reduce((a,i)=>a+numberValue(i.quantity),0)}</td><td>${esc(formatRequestDate(f.uploadedAt))}<br><small class="muted">${esc(f.uploadedBy||'')}</small></td><td><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="secondary" data-pe-view="${esc(f.id)}">Ver PDF</button><button type="button" class="secondary" data-pe-detail="${esc(f.id)}">Ver productos</button>${isAdmin?`<button type="button" class="danger" data-pe-del="${esc(f.id)}">Eliminar</button>`:''}</div></td></tr><tr data-pe-detailrow="${esc(f.id)}" class="hidden"><td colspan="8" style="white-space:normal">${(f.items||[]).map(i=>`${esc(i.name)} — ${esc(i.quantity)} ${esc(i.unit||'')}`).join('<br>')}</td></tr>`).join('')}</tbody></table>`;
+ $('peInvoices').querySelectorAll('[data-pe-view]').forEach(b=>b.onclick=()=>{const f=st.facturas.find(x=>x.id===b.dataset.peView);if(f)peOpenPdf(f.path);});
+ $('peInvoices').querySelectorAll('[data-pe-detail]').forEach(b=>b.onclick=()=>{const r=$('peInvoices').querySelector(`[data-pe-detailrow="${CSS.escape(b.dataset.peDetail)}"]`);if(r)r.classList.toggle('hidden');});
+ $('peInvoices').querySelectorAll('[data-pe-del]').forEach(b=>b.onclick=()=>peDeleteInvoice(b.dataset.peDel));
+ // Tabla de productos
+ const auto=peSpanishMap();
+ const q=norm(peSearch);
+ const rows=peAggregate().map(a=>{const t=peSpanishFor(a.name,auto);const match=t.es?salesMatchCatalog('',t.es):null;return {...a,es:t.es,src:t.src,code:match?.code||''};}).filter(r=>!q||norm(r.name+' '+r.es+' '+r.code).includes(q));
+ const missing=rows.filter(r=>!r.es).length;
+ $('peSummary').textContent=rows.length?`${rows.length} producto(s)${missing?` · ${missing} sin nombre en español`:' · todos con nombre en español'}`:'';
+ $('peProducts').innerHTML=!rows.length?'<p class="muted" style="padding:12px">Los productos aparecen al registrar facturas del proveedor.</p>':`<table><thead><tr><th>Productos (según proveedor)</th><th>Nombre en español (TurboFlit)</th><th>Código</th><th>Cantidad total</th><th>Unidad</th><th>Facturas</th></tr></thead><tbody>${rows.map(r=>`<tr><td><strong>${esc(r.name)}</strong></td><td><input data-pe-es="${esc(r.key)}" value="${esc(r.es)}" placeholder="Nombre en español" style="min-width:240px"><small class="muted" style="display:block">${r.src==='manual'?'Cargado a mano':r.src==='pdf'?'Tomado del PDF en español':'Sin coincidencia'}</small></td><td>${esc(r.code||'—')}</td><td>${r.qty}</td><td>${esc([...r.units].join(', '))}</td><td style="white-space:normal">${esc([...r.invoices].join(', '))}</td></tr>`).join('')}</tbody></table>`;
+ $('peProducts').querySelectorAll('[data-pe-es]').forEach(el=>el.onchange=async()=>{
+  const k=el.dataset.peEs,prev=Object.prototype.hasOwnProperty.call(st.manual,k)?st.manual[k]:undefined;const v=el.value.trim();
+  if(v)st.manual[k]=v;else delete st.manual[k];
+  try{await saveBook();$('peTableStatus').textContent='Nombre en español guardado.';$('peTableStatus').className='status success';}
+  catch(e){if(prev===undefined)delete st.manual[k];else st.manual[k]=prev;$('peTableStatus').textContent='No se pudo guardar: '+e.message;$('peTableStatus').className='status error';}
+  renderProductosEmbarque();
+ });
+}
+async function peOpenPdf(path){if(!path)return;try{const {data,error}=await sb.storage.from(PE_BUCKET).createSignedUrl(path,60);if(error)throw error;window.open(data.signedUrl,'_blank','noopener');}catch(e){alert('No se pudo abrir el PDF: '+e.message);}}
+async function peReadInvoice(){
+ const file=$('peFile').files?.[0];
+ if(!file){message('peStatus','Elegí el PDF de la factura del proveedor.',true);return;}
+ if(file.type!=='application/pdf'&&!file.name.toLowerCase().endsWith('.pdf')){message('peStatus','El archivo debe ser PDF.',true);return;}
+ message('peStatus','Leyendo la factura…');
+ try{
+  const pages=await pePdfPages(file);
+  const items=peParseSupplier(pages);const head=peHeaderInfo(pages);
+  peDraft={file,fileName:file.name,number:head.number,date:head.date,supplier:head.supplier,items:items.length?items:[{name:'',quantity:1,unit:'pieces'}]};
+  message('peStatus',items.length?`Se leyeron ${items.length} producto(s). Revisalos y tocá «Registrar factura».`:'No se pudieron leer productos automáticamente: cargalos a mano.',!items.length);
+ }catch(e){message('peStatus','No se pudo leer el PDF: '+e.message,true);}
+ renderProductosEmbarque();
+}
+async function peRegisterInvoice(){
+ if(!peDraft)return;if(!currentUser){message('peStatus','Tenés que iniciar sesión.',true);return;}
+ const st=peState();
+ const number=$('peNumber').value.trim(),date=$('peDate').value,supplier=$('peSupplier').value.trim();
+ const items=peDraft.items.map(i=>({name:peCleanName(i.name),quantity:numberValue(i.quantity),unit:String(i.unit||'').trim()})).filter(i=>i.name&&i.quantity>0);
+ if(!items.length){message('peStatus','Cargá al menos un producto con cantidad.',true);return;}
+ if(number&&st.facturas.some(f=>norm(f.number)===norm(number))&&!confirm(`Ya hay una factura registrada con el número ${number}. ¿Registrarla igual?`))return;
+ const btn=$('peRegister');if(btn)btn.disabled=true;
+ const id=uid(),path=`productos/${id}.pdf`;
+ message('peStatus','Guardando el PDF…');
+ const {error:upErr}=await sb.storage.from(PE_BUCKET).upload(path,peDraft.file,{contentType:'application/pdf',upsert:false});
+ if(upErr){message('peStatus','No se pudo guardar el PDF: '+upErr.message+'. Revisá que esté configurado el almacenamiento «embarques-facturas» en Supabase.',true);if(btn)btn.disabled=false;return;}
+ const rec={id,number,date,supplier,fileName:peDraft.fileName,path,items,uploadedAt:new Date().toISOString(),uploadedBy:currentUser?.email||'Usuario'};
+ st.facturas.push(rec);
+ try{await saveBook();}catch(e){st.facturas=st.facturas.filter(f=>f!==rec);await sb.storage.from(PE_BUCKET).remove([path]);message('peStatus','No se pudo registrar: '+e.message,true);if(btn)btn.disabled=false;return;}
+ peDraft=null;$('peFile').value='';
+ message('peStatus',`Factura ${number||rec.fileName} registrada con ${items.length} producto(s).`);
+ renderProductosEmbarque();
+}
+async function peDeleteInvoice(id){
+ if(!isAdminUser()){alert('Solo el administrador puede eliminar facturas.');return;}
+ const st=peState(),f=st.facturas.find(x=>x.id===id);if(!f)return;
+ if(!confirm(`¿Eliminar la factura ${f.number||f.fileName}? Sus productos dejan de sumarse en la tabla y se borra el PDF.`))return;
+ const prev=[...st.facturas];st.facturas=st.facturas.filter(x=>x.id!==id);
+ try{await saveBook();}catch(e){st.facturas=prev;alert('No se pudo eliminar: '+e.message);return;}
+ if(f.path){const {error}=await sb.storage.from(PE_BUCKET).remove([f.path]);if(error)console.warn('No se pudo borrar el PDF:',error.message);}
+ renderProductosEmbarque();
+}
+async function peUploadSpanish(){
+ const file=$('peSpanishFile').files?.[0];
+ if(!file){message('peSpanishStatus','Elegí el PDF con los nombres en español.',true);return;}
+ if(!currentUser){message('peSpanishStatus','Tenés que iniciar sesión.',true);return;}
+ if(file.type!=='application/pdf'&&!file.name.toLowerCase().endsWith('.pdf')){message('peSpanishStatus','El archivo debe ser PDF.',true);return;}
+ const st=peState();
+ if(st.espanol&&!confirm('Ya hay un PDF de nombres en español. ¿Reemplazarlo por este?'))return;
+ message('peSpanishStatus','Leyendo el PDF…');
+ let pages;try{pages=await pePdfPages(file);}catch(e){message('peSpanishStatus','No se pudo leer el PDF: '+e.message,true);return;}
+ const rows=peRows(pages);const items=peParseSupplier(pages);
+ const path=`productos/espanol_${uid()}.pdf`;
+ const {error:upErr}=await sb.storage.from(PE_BUCKET).upload(path,file,{contentType:'application/pdf',upsert:false});
+ if(upErr){message('peSpanishStatus','No se pudo guardar el PDF: '+upErr.message,true);return;}
+ const prev=st.espanol||null;
+ st.espanol={fileName:file.name,path,rows:rows.slice(0,3000),items,uploadedAt:new Date().toISOString(),uploadedBy:currentUser?.email||'Usuario'};
+ try{await saveBook();}catch(e){st.espanol=prev;await sb.storage.from(PE_BUCKET).remove([path]);message('peSpanishStatus','No se pudo registrar: '+e.message,true);return;}
+ if(prev?.path){const {error}=await sb.storage.from(PE_BUCKET).remove([prev.path]);if(error)console.warn(error.message);}
+ $('peSpanishFile').value='';
+ const auto=peSpanishMap();const total=peAggregate().length;const found=peAggregate().filter(a=>auto.has(a.key)).length;
+ message('peSpanishStatus',total?`PDF cargado. Se encontró el nombre en español de ${found} de ${total} producto(s). Los que falten podés escribirlos a mano en la tabla.`:'PDF cargado. Los nombres se van a asignar cuando registres facturas del proveedor.',total&&found<total);
+ renderProductosEmbarque();
+}
+
+$('peRead')?.addEventListener('click',peReadInvoice);
+$('peSpanishUpload')?.addEventListener('click',peUploadSpanish);
+$('peSearchInput')?.addEventListener('input',e=>{peSearch=e.target.value;renderProductosEmbarque();});
 let shipmentCalendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
 let shipmentCalendarSelected='';
 function shipmentISODate(raw){
@@ -3516,7 +3280,7 @@ function renderShipmentCalendar(){
  const first=new Date(year,month,1),last=new Date(year,month+1,0);
  const start=(first.getDay()+6)%7,days=last.getDate();
  const events={};
- effectiveShipments().forEach(rec=>{
+ (book.embarques||[]).forEach(rec=>{
    const estimated=shipmentISODate(rec.date||rec.estimatedDate);
    const actual=shipmentISODate(rec.receivedAt);
    const add=(date,type)=>{if(!date)return;(events[date]??=[]).push({rec,type});};
@@ -3544,7 +3308,7 @@ function renderShipmentCalendar(){
 function renderShipmentCards(){
  renderShipmentCalendar();
  const box=$('shipmentCards');if(!box)return;const today=new Date();today.setHours(0,0,0,0);
- const list=effectiveShipments().filter(e=>e.date||e.estimatedDate).map(e=>{const d=new Date((e.date||e.estimatedDate)+'T00:00:00');return {...e,days:Math.ceil((d-today)/86400000)}}).sort((a,b)=>a.days-b.days);
+ const list=(book.embarques||[]).filter(e=>e.date||e.estimatedDate).map(e=>{const d=new Date((e.date||e.estimatedDate)+'T00:00:00');return {...e,days:Math.ceil((d-today)/86400000)}}).sort((a,b)=>a.days-b.days);
  if(!list.length){box.innerHTML='<p class="muted">No hay próximos embarques registrados. Cuando cargues uno, aparecerá acá con el contador actualizado.</p>';return;}
  box.innerHTML=list.map(e=>{const status=e.days<0?`Fecha estimada vencida hace ${Math.abs(e.days)} día(s)`:e.days===0?'Ingresa hoy':`Faltan ${e.days} día(s) para su ingreso`;const products=(e.lines||[]).map(l=>`<li>${esc(l.product)}${l.code?' · Código '+esc(l.code):''} — Cantidad: ${esc(l.quantity)}</li>`).join('');return `<article class="shipment-card"><h3>${esc(e.label||e.number||'Embarque')}</h3><div class="shipment-days">${status}</div><p><strong>Fecha estimada:</strong> ${esc(formatDateOnly(e.date||e.estimatedDate))}</p><p><strong>Registrado:</strong> ${esc(formatRequestDate(e.createdAt))}</p><strong>Productos incluidos</strong><ul>${products}</ul></article>`;}).join('');
 }
