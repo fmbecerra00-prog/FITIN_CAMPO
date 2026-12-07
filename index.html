@@ -3058,48 +3058,56 @@ const PE_BUCKET='embarques-facturas';
 let peDraft=null;let peSearch='';
 function peState(){if(!book.productosEmbarque||typeof book.productosEmbarque!=='object')book.productosEmbarque={};const st=book.productosEmbarque;if(!Array.isArray(st.facturas))st.facturas=[];if(!st.manual||typeof st.manual!=='object')st.manual={};return st;}
 function peKey(name){return norm(name).replace(/[^a-z0-9ñ*\/]+/g,' ').trim();}
-/* Lectura de facturas de proveedor (Commercial Invoice / Packing List): producto y cantidad */
-const PE_QTY_RE=/^\s*(\d[\d.,]*)\s*(pieces?|pcs?\.?|pc|sets?|rolls?|units?|unidades|unid\.?|pairs?|meters?|mts?|m|kgs?|boxes|box|cartons?|ctns?|bags?|coils?|sheets?|pallets?)\s*$/i;
-function peIsName(s){const t=String(s||'').trim();return t.length>=2&&/[A-Z]/.test(t)&&!/[a-z]/.test(t)&&/^[A-Z0-9][A-Z0-9 \-\*\/\.&,()"'#+]*$/.test(t)&&!/^(MADE IN|N\/M|TOTAL|FOB|CIF|USD|PACKAGES?|NCM)\b/.test(t)&&!/^\d+$/.test(t);}
+/* Lectura de facturas de proveedor (Commercial Invoice / Packing List): producto y cantidad.
+   Sirve para nombres en mayúscula o minúscula y para cantidades con unidad ("20 pieces") o sin unidad (columna "Quantity"/"QTY"). */
+const PE_UNITS='pieces?|pcs?\\.?|pc|sets?|rolls?|units?|unidades|unid\\.?|piezas|juegos|rollos|pairs?|meters?|mts?|kgs?|boxes|box|cartons?|ctns?|bags?|coils?|sheets?|pallets?';
+const PE_QTY_RE=new RegExp('^\\s*(\\d[\\d.,]*)\\s*('+PE_UNITS+')\\s*$','i');
+const PE_SKIP_RE=/^(made in|n\/m|total|subtotal|fob|cif|exw|usd|us\$|packages?|ncm|hs code|amount|unit price|price|say total)\b/i;
+function peNum(t){t=String(t).trim();if(/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(t))t=t.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(t))t=t.replace(/,/g,'');else t=t.replace(',','.');return Number(t);}
+function peIsName(s){const t=String(s||'').trim();if(t.length<2||!(/[A-Za-zÁÉÍÓÚÑáéíóúñ]{2,}/.test(t)||/^(?=.*[A-Z])[A-Z0-9][A-Z0-9*\-\/]+$/.test(t)))return false;if(/^\d+\s*[.)]/.test(t)||PE_SKIP_RE.test(t)||PE_QTY_RE.test(t))return false;if(/:/.test(t)&&t.length>18)return false;return true;}
 function peCleanName(s){return String(s||'').replace(/\s+/g,' ').replace(/\s*-\s*/g,'-').replace(/-$/,'').trim();}
 function peParsePage(items){
- const it=items.map(i=>({s:String(i.s||'').trim(),x:i.x,y:i.y,w:i.w||0})).filter(i=>i.s);
- let qs=it.map(i=>{const m=i.s.match(PE_QTY_RE);return m?{...i,qty:Number(m[1].replace(/\.(?=\d{3}\b)/g,'').replace(',','.')),unit:m[2].toLowerCase().replace(/\.$/,'')}:null;}).filter(Boolean);
+ const it=items.map(i=>({s:String(i.s||'').replace(/\s+/g,' ').trim(),x:i.x,y:i.y,w:i.w||0})).filter(i=>i.s);
+ const cx=i=>i.x+i.w/2;
+ // Fila de encabezados de la tabla
+ const head=it.filter(i=>/^(description|descripci[oó]n|commodity|goods|product\s*name|item|art[ií]culo|producto)\b/i.test(i.s)).sort((a,b)=>b.y-a.y);
+ const headY=head.length?head[0].y:Infinity;
+ // Cantidades con unidad
+ let qs=it.filter(i=>i.y<headY).map(i=>{const m=i.s.match(PE_QTY_RE);return m?{...i,qty:peNum(m[1]),unit:m[2].toLowerCase().replace(/\.$/,'')}:null;}).filter(Boolean);
+ if(qs.length){const counts={};qs.forEach(q=>{const k=Math.round(cx(q)/12);counts[k]=(counts[k]||0)+1;});const modeC=Number(Object.entries(counts).sort((a,b)=>b[1]-a[1])[0][0])*12;qs=qs.filter(q=>Math.abs(cx(q)-modeC)<=24);}
+ else{
+  // Columna "Quantity"/"QTY" con números solos
+  const qh=it.filter(i=>/^(q['’]?ty|quantity|quantities|cantidad|cant\.?)\b/i.test(i.s)||/\b(product|goods)\s+quantity\b/i.test(i.s)).sort((a,b)=>(/product|goods/i.test(b.s)?1:0)-(/product|goods/i.test(a.s)?1:0)||b.y-a.y)[0];
+  if(qh){
+   const unitH=(qh.s.match(new RegExp('\\(('+PE_UNITS+')\\)','i'))||[])[1]||'';
+   qs=it.filter(i=>i.y<qh.y&&Math.abs(cx(i)-cx(qh))<=30&&/^\d[\d.,]*(\s*[A-Za-z]+\.?)?$/.test(i.s)).map(i=>{const m=i.s.match(/^(\d[\d.,]*)\s*([A-Za-z]+\.?)?$/);return {...i,qty:peNum(m[1]),unit:(m[2]||unitH||'').toLowerCase()};}).filter(q=>q.qty>0);
+  }
+ }
+ qs=qs.filter(q=>q.qty>0).sort((a,b)=>b.y-a.y);
  if(!qs.length)return [];
- // Columna de cantidades: x más frecuente (±15)
- const counts={};qs.forEach(q=>{const k=Math.round(q.x/10);counts[k]=(counts[k]||0)+1;});
- const modeX=Number(Object.entries(counts).sort((a,b)=>b[1]-a[1])[0][0])*10;
- qs=qs.filter(q=>Math.abs(q.x-modeX)<=20).sort((a,b)=>b.y-a.y);
- // Comienzo de la columna de descripción: x más frecuente de renglones "1. ..." en minúscula
- const descXs=it.filter(i=>/^\d+[.)]\s*\S/.test(i.s)&&/[a-z]/.test(i.s)&&i.x<modeX).map(i=>i.x);
- const descX=descXs.length?descXs.sort((a,b)=>a-b)[Math.floor(descXs.length/2)]-2:modeX;
- const names=it.filter(i=>peIsName(i.s)&&i.x<descX&&i.x+i.w<=descX+40);
+ const qX=Math.min(...qs.map(q=>q.x));
+ // Comienzo de la columna de descripción
+ const descXs=it.filter(i=>/^\d+\s*[.)]\s*\S/.test(i.s)&&/[a-z]/i.test(i.s)&&i.x<qX&&i.y<headY).map(i=>i.x).sort((a,b)=>a-b);
+ let descX=descXs.length?descXs[Math.floor(descXs.length/2)]-3:qX;
+ const dh=it.find(i=>/^(description|descripci[oó]n)\b/i.test(i.s));
+ if(!descXs.length&&dh)descX=dh.x-3;
+ const names=it.filter(i=>i.y<headY&&peIsName(i.s)&&cx(i)<descX-4);
  const out=[];
  qs.forEach((q,k)=>{
-  const up=k>0?(qs[k-1].y+q.y)/2:q.y+14;
-  const down=k<qs.length-1?(q.y+qs[k+1].y)/2:q.y-14;
+  const up=k>0?(qs[k-1].y+q.y)/2:Math.min(headY,q.y+40);
+  const down=k<qs.length-1?(q.y+qs[k+1].y)/2:q.y-40;
   const cand=names.filter(n=>n.y<=up&&n.y>down);
   let name='';
-  if(cand.length){
-   const maxC=Math.max(...cand.map(n=>n.x+n.w/2));
-   const pick=cand.filter(n=>n.x+n.w/2>=maxC-25).sort((a,b)=>b.y-a.y||a.x-b.x);
-   name=peCleanName(pick.map(n=>n.s).join(' '));
-  }
+  if(cand.length){const maxC=Math.max(...cand.map(cx));const pick=cand.filter(n=>cx(n)>=maxC-25).sort((a,b)=>b.y-a.y||a.x-b.x);name=peCleanName(pick.map(n=>n.s).join(' '));}
   out.push({name:name||'(sin nombre)',quantity:q.qty,unit:q.unit});
  });
  return out;
 }
 function peParseSupplier(pages){
  const all=[];const seen=[];
- pages.forEach(p=>{
-  const items=peParsePage(p.items);if(!items.length)return;
-  const sig=items.map(i=>i.quantity+i.unit).join('|');
-  if(seen.includes(sig))return; // misma lista repetida (Commercial Invoice + Packing List)
-  seen.push(sig);all.push(...items);
- });
+ pages.forEach(p=>{const items=peParsePage(p.items);if(!items.length)return;const sig=items.map(i=>i.quantity+i.unit).join('|');if(seen.includes(sig))return;seen.push(sig);all.push(...items);});
  return all;
 }
-
 async function pePdfPages(file){
  if(!window.pdfjsLib)throw new Error('No se pudo cargar el lector PDF.');
  pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
