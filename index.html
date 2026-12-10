@@ -414,7 +414,8 @@ footer {text-align:center;color:var(--muted);padding:22px}
   <section id="embarquesTab" class="hidden">
     <div class="panel"><h2>Calendario de ingresos de mercadería</h2><p class="muted">Visualizá las fechas estimadas y los ingresos confirmados. Seleccioná un día para ver sus embarques.</p><div id="shipmentCalendar" class="shipment-calendar"></div></div><div class="panel"><h2>Próximos embarques</h2><p class="muted">Avisos calculados automáticamente a partir de la fecha estimada de ingreso.</p><div id="shipmentCards" class="shipment-cards"></div></div>
     <div class="panel"><h2>Registrar embarque</h2><p class="muted">La fecha y hora de registro se asignan automáticamente al guardar.</p>
-      <div class="form-grid"><div><label for="shipmentInvoice">N.º de factura</label><input id="shipmentInvoice" placeholder="Ej. 7693083-202"></div><div><label for="shipmentContainer">Container</label><input id="shipmentContainer" placeholder="Ej. ZIMU1234567"></div><div><label for="shipmentDate">Fecha estimada de ingreso</label><input id="shipmentDate" type="date"></div><div><label for="shipmentLabel">Identificación / referencia (opcional)</label><input id="shipmentLabel" placeholder="Ej. 3er contenedor"></div></div><p class="muted">Al registrarlo se crean las instancias de facturación (FC Proveedor, Transporte marítimo, Comex aduana, ARCA, Honorarios del despachante y Transporte interno). Las facturas se cargan después, desde «Embarques registrados».</p>
+      <div class="form-grid"><div><label for="shipmentPdf">Factura del proveedor (PDF)</label><input id="shipmentPdf" type="file" accept="application/pdf,.pdf"><small class="muted">Opcional. Completa la referencia (C/I DATE), la fecha estimada (+3 meses) y los productos.</small></div></div><div class="toolbar"><button type="button" class="secondary" id="shipmentReadPdf">Leer PDF</button></div><p id="shipmentPdfStatus" class="status"></p>
+<div class="form-grid"><div><label for="shipmentInvoice">N.º de factura</label><input id="shipmentInvoice" placeholder="Ej. 7693083-202"></div><div><label for="shipmentContainer">Container</label><input id="shipmentContainer" placeholder="Ej. ZIMU1234567"></div><div><label for="shipmentDate">Fecha estimada de ingreso</label><input id="shipmentDate" type="date"></div><div><label for="shipmentLabel">Identificación / referencia (opcional)</label><input id="shipmentLabel" placeholder="Ej. 3er contenedor"></div></div><p class="muted">Al registrarlo se crean las instancias de facturación (FC Proveedor, Transporte marítimo, Comex aduana, ARCA, Honorarios del despachante y Transporte interno). Las facturas se cargan después, desde «Embarques registrados».</p>
       <div class="toolbar"><button type="button" id="shipmentAddLine">Agregar producto</button><button type="button" class="secondary" id="shipmentNewProduct">Crear producto y código</button><button type="button" id="shipmentSave">Registrar embarque</button></div>
       <div id="shipmentLines" class="table-wrap"></div><p id="shipmentStatus" class="status"></p>
     </div><div class="panel"><h2>Embarques registrados</h2><p class="muted">Cada embarque queda abierto: podés editar sus datos y productos, y cargar la factura de cada instancia. Al subir un PDF se lee automáticamente la fecha de la factura.</p><div id="shipmentTable"></div></div>
@@ -2741,7 +2742,7 @@ function renderEntryLines(type){
      <td><select data-entry-product="${type}:${i}" aria-label="Elegir producto">
        <option value="">— Elegir producto —</option>
        ${products.map(p => `<option value="${esc(p.key)}" ${p.key === l.productKey || (chosen && p.key === chosen.key) ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}
-     </select></td>
+     </select>${l.hint?`<small class="${chosen?'muted':'status error'}" style="display:block;white-space:normal;margin-top:4px">${esc(l.hint)}${chosen?'':' — no se encontró en el stock: elegí el producto.'}</small>`:''}</td>
      <td><input readonly value="${esc(chosen?.code || '')}" aria-label="Código del producto" placeholder="Se completa al elegir"></td>
      <td><input type="number" min="1" step="1" value="${Math.max(1,Math.floor(Number(l.quantity)||1))}" data-entry-qty="${type}:${i}" aria-label="Cantidad"></td>
      <td><button type="button" class="danger" data-entry-remove="${type}:${i}">Quitar</button></td>
@@ -2811,8 +2812,14 @@ async function saveEntry(type){
  const now=new Date().toISOString();book[cfg.counterKey]=(Number(book[cfg.counterKey])||0)+1;
  const record={id:uid(),number:cfg.prefix+'-'+String(book[cfg.counterKey]).padStart(5,'0'),operation:cfg.operation,client,date,estimatedDate:date,label:type==='shipment'?($('shipmentLabel').value.trim()):'',...(type==='shipment'?{invoiceNumber:$('shipmentInvoice').value.trim(),container:$('shipmentContainer').value.trim(),instances:shipmentDefaultInstances()}:{}),createdAt:now,createdBy:currentUser?.email||'Usuario',lines};
  book[cfg.productsKey]=book[cfg.productsKey]||[];book[cfg.productsKey].push(record);
- try{await saveBook();message(cfg.statusId,`${cfg.operation}: ${record.number} registrado correctamente.`);entryDrafts[type]=[{productKey:'',product:'',code:'',quantity:1}];if(cfg.clientId)$(cfg.clientId).value='';$(cfg.dateId).value='';if(type==='shipment'){$('shipmentLabel').value='';$('shipmentInvoice').value='';$('shipmentContainer').value='';}renderEntryLines(type);renderEntryTable(type);if(type==='shipment')renderShipmentCards();renderInventory();}
- catch(e){if(type==='cons'&&record.sheetColumn)consRemoveColumn(record);book[cfg.productsKey]=book[cfg.productsKey].filter(x=>x.id!==record.id);book[cfg.counterKey]--;message(cfg.statusId,'No se pudo guardar: '+e.message,true);}
+ let pdfAttach=null;
+ if(type==='shipment'&&shipmentPdfDraft){
+  message(cfg.statusId,'Guardando la factura del proveedor…');
+  try{pdfAttach=await shipmentAttachSupplierPdf(record);}
+  catch(e){book[cfg.productsKey]=book[cfg.productsKey].filter(x=>x.id!==record.id);book[cfg.counterKey]--;message(cfg.statusId,'No se pudo guardar el PDF: '+e.message+'. Revisá que esté configurado el almacenamiento «embarques-facturas» en Supabase.',true);return;}
+ }
+ try{await saveBook();if(pdfAttach){shipmentPdfDraft=null;if($('shipmentPdf'))$('shipmentPdf').value='';if($('shipmentPdfStatus'))$('shipmentPdfStatus').textContent='';}message(cfg.statusId,`${cfg.operation}: ${record.number} registrado correctamente.`);entryDrafts[type]=[{productKey:'',product:'',code:'',quantity:1}];if(cfg.clientId)$(cfg.clientId).value='';$(cfg.dateId).value='';if(type==='shipment'){$('shipmentLabel').value='';$('shipmentInvoice').value='';$('shipmentContainer').value='';}renderEntryLines(type);renderEntryTable(type);if(type==='shipment')renderShipmentCards();renderInventory();}
+ catch(e){if(pdfAttach)await shipmentDetachSupplierPdf(pdfAttach);if(type==='cons'&&record.sheetColumn)consRemoveColumn(record);book[cfg.productsKey]=book[cfg.productsKey].filter(x=>x.id!==record.id);book[cfg.counterKey]--;message(cfg.statusId,'No se pudo guardar: '+e.message,true);}
 }
 function renderConsignmentMatrix(){
   const box=$('consignmentMatrix');if(!box)return;
@@ -3382,6 +3389,67 @@ $('peSearchInput')?.addEventListener('input',e=>{peSearch=e.target.value;renderP
 $('peDictSearchInput')?.addEventListener('input',e=>{peDictSearch=e.target.value;renderPeDict();});
 $('peDictAdd')?.addEventListener('click',()=>{if(!peDictDraft)peDictDraft=peDict().map(e=>({es:e.es||'',en:e.en||''}));peDictDraft.unshift({es:'',en:''});peDictSearch='';if($('peDictSearchInput'))$('peDictSearchInput').value='';renderPeDict();$('peDict').querySelector('input')?.focus();});
 $('peDictSave')?.addEventListener('click',peSaveDict);
+
+/* EMBARQUES ⇄ PRODUCTOS DE EMBARQUES: leer la factura del proveedor al registrar un embarque */
+let shipmentPdfDraft=null;
+function addMonthsISO(iso,n){const m=String(iso||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);if(!m)return '';const y=+m[1],mo=+m[2]-1+n,d=+m[3];const last=new Date(Date.UTC(y,mo+1,0)).getUTCDate();return new Date(Date.UTC(y,mo,Math.min(d,last))).toISOString().slice(0,10);}
+async function shipmentReadSupplierPdf(){
+ const file=$('shipmentPdf')?.files?.[0];
+ if(!file){message('shipmentPdfStatus','Elegí el PDF de la factura del proveedor.',true);return;}
+ if(file.type!=='application/pdf'&&!file.name.toLowerCase().endsWith('.pdf')){message('shipmentPdfStatus','El archivo debe ser PDF.',true);return;}
+ message('shipmentPdfStatus','Leyendo la factura…');
+ let pages;try{pages=await pePdfPages(file);}catch(e){message('shipmentPdfStatus','No se pudo leer el PDF: '+e.message,true);return;}
+ const items=peParseSupplier(pages),head=peHeaderInfo(pages);
+ // Fecha de la factura (C/I DATE) → Identificación / referencia; +3 meses → Fecha estimada de ingreso
+ if(head.date){$('shipmentLabel').value=consFmtDate(head.date);$('shipmentDate').value=addMonthsISO(head.date,3);}
+ // Productos: nombre del proveedor → nombre en español (diccionario) → producto y código del stock
+ const auto=peSpanishMap(),catalog=catalogForEntry(),lines=[];let missing=0;
+ items.forEach(it=>{
+  const t=peSpanishFor(it.name,auto);const es=t.es||'';
+  const match=(es&&salesMatchCatalog('',es))||salesMatchCatalog('',it.name);
+  const cat=match&&(catalog.find(p=>p.code&&match.code&&norm(p.code)===norm(match.code))||catalog.find(p=>norm(p.name)===norm(match.name)));
+  const qty=Math.max(1,Math.round(numberValue(it.quantity)||1));
+  const prev=cat?lines.find(l=>l.productKey===cat.key):lines.find(l=>!l.productKey&&l.srcKey===peKey(it.name));
+  if(prev){prev.quantity+=qty;if(!prev.hint.includes(it.name))prev.hint+=' + '+it.name;return;}
+  if(!cat)missing++;
+  lines.push({productKey:cat?.key||'',product:cat?.name||'',code:cat?.code||'',quantity:qty,srcKey:peKey(it.name),hint:`Factura: ${it.name}${es?' → '+es:''}`});
+ });
+ if(lines.length){entryDrafts.shipment=lines;renderEntryLines('shipment');}
+ shipmentPdfDraft={file,fileName:file.name,date:head.date,number:head.number,supplier:head.supplier,items};
+ const parts=[`Se leyeron ${items.length} producto(s) de la factura.`];
+ if(head.date)parts.push(`C/I DATE: ${consFmtDate(head.date)} → fecha estimada de ingreso: ${consFmtDate(addMonthsISO(head.date,3))}.`);else parts.push('No se encontró la fecha (C/I DATE): completala a mano.');
+ if(missing)parts.push(`${missing} producto(s) no se encontraron en el stock: elegilos en la lista (están marcados en rojo).`);
+ parts.push('Completá N.º de factura y container y tocá «Registrar embarque».');
+ message('shipmentPdfStatus',parts.join(' '),!!missing||!head.date);
+}
+/* Al registrar el embarque: el PDF queda en la instancia «FC Proveedor» y la factura se registra en «Productos de embarques» */
+async function shipmentAttachSupplierPdf(record){
+ const d=shipmentPdfDraft;if(!d)return null;
+ const now=new Date().toISOString(),by=currentUser?.email||'Usuario';
+ const instPath=`${record.id}/inst_1_${uid()}.pdf`;
+ const {error:e1}=await sb.storage.from(SHIP_BUCKET).upload(instPath,d.file,{contentType:'application/pdf',upsert:false});
+ if(e1)throw new Error(e1.message);
+ const inst=shipmentInstances(record)[0];inst.doc={fileName:d.fileName,path:instPath,date:d.date||'',dateSource:d.date?'pdf':'',uploadedAt:now,uploadedBy:by};
+ const st=peState();let peRec=null,pePath='';
+ const already=d.number&&st.facturas.find(f=>norm(f.number)===norm(d.number));
+ if(already){already.shipmentId=already.shipmentId||record.id;}
+ else{
+  pePath=`productos/${uid()}.pdf`;
+  const {error:e2}=await sb.storage.from(PE_BUCKET).upload(pePath,d.file,{contentType:'application/pdf',upsert:false});
+  if(e2){await sb.storage.from(SHIP_BUCKET).remove([instPath]);inst.doc=null;throw new Error(e2.message);}
+  peRec={id:uid(),number:d.number||'',date:d.date||'',supplier:d.supplier||'',fileName:d.fileName,path:pePath,items:d.items.map(i=>({name:i.name,quantity:numberValue(i.quantity),unit:i.unit||''})),uploadedAt:now,uploadedBy:by,shipmentId:record.id};
+  st.facturas.push(peRec);
+ }
+ return {instPath,pePath,peRec,inst};
+}
+async function shipmentDetachSupplierPdf(a){
+ if(!a)return;
+ if(a.inst)a.inst.doc=null;
+ if(a.peRec){const st=peState();st.facturas=st.facturas.filter(f=>f!==a.peRec);}
+ const {error:e1}=await sb.storage.from(SHIP_BUCKET).remove([a.instPath]);if(e1)console.warn(e1.message);
+ if(a.pePath){const {error:e2}=await sb.storage.from(PE_BUCKET).remove([a.pePath]);if(e2)console.warn(e2.message);}
+}
+$('shipmentReadPdf')?.addEventListener('click',shipmentReadSupplierPdf);
 let shipmentCalendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
 let shipmentCalendarSelected='';
 function shipmentISODate(raw){
