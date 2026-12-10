@@ -415,7 +415,7 @@ footer {text-align:center;color:var(--muted);padding:22px}
     <div class="panel"><h2>Calendario de ingresos de mercadería</h2><p class="muted">Visualizá las fechas estimadas y los ingresos confirmados. Seleccioná un día para ver sus embarques.</p><div id="shipmentCalendar" class="shipment-calendar"></div></div><div class="panel"><h2>Próximos embarques</h2><p class="muted">Avisos calculados automáticamente a partir de la fecha estimada de ingreso.</p><div id="shipmentCards" class="shipment-cards"></div></div>
     <div class="panel"><h2>Registrar embarque</h2><p class="muted">La fecha y hora de registro se asignan automáticamente al guardar.</p>
       <div class="form-grid"><div><label for="shipmentPdf">Factura del proveedor (PDF)</label><input id="shipmentPdf" type="file" accept="application/pdf,.pdf"><small class="muted">Opcional. Completa la referencia (C/I DATE), la fecha estimada (+3 meses) y los productos.</small></div></div><div class="toolbar"><button type="button" class="secondary" id="shipmentReadPdf">Leer PDF</button></div><p id="shipmentPdfStatus" class="status"></p>
-<div class="form-grid"><div><label for="shipmentInvoice">N.º de factura</label><input id="shipmentInvoice" placeholder="Ej. 7693083-202"></div><div><label for="shipmentContainer">Container</label><input id="shipmentContainer" placeholder="Ej. ZIMU1234567"></div><div><label for="shipmentDate">Fecha estimada de ingreso</label><input id="shipmentDate" type="date"></div><div><label for="shipmentLabel">Identificación / referencia (opcional)</label><input id="shipmentLabel" placeholder="Ej. 3er contenedor"></div></div><p class="muted">Al registrarlo se crean las instancias de facturación (FC Proveedor, Transporte marítimo, Comex aduana, ARCA, Honorarios del despachante y Transporte interno). Las facturas se cargan después, desde «Embarques registrados».</p>
+<div class="form-grid"><div><label for="shipmentInvoice">N.º de factura</label><input id="shipmentInvoice" placeholder="Si queda vacío: Pendiente"></div><div><label for="shipmentContainer">Container</label><input id="shipmentContainer" placeholder="Si queda vacío: Pendiente"></div><div><label for="shipmentDate">Fecha estimada de ingreso</label><input id="shipmentDate" type="date"></div><div><label for="shipmentLabel">Identificación / referencia (opcional)</label><input id="shipmentLabel" placeholder="Ej. 3er contenedor"></div></div><p class="muted">Al registrarlo se crean las instancias de facturación (FC Proveedor, Transporte marítimo, Comex aduana, ARCA, Honorarios del despachante y Transporte interno). Las facturas se cargan después, desde «Embarques registrados».</p>
       <div class="toolbar"><button type="button" id="shipmentAddLine">Agregar producto</button><button type="button" class="secondary" id="shipmentNewProduct">Crear producto y código</button><button type="button" id="shipmentSave">Registrar embarque</button></div>
       <div id="shipmentLines" class="table-wrap"></div><p id="shipmentStatus" class="status"></p>
     </div><div class="panel"><h2>Embarques registrados</h2><p class="muted">Cada embarque queda abierto: podés editar sus datos y productos, y cargar la factura de cada instancia. Al subir un PDF se lee automáticamente la fecha de la factura.</p><div id="shipmentTable"></div></div>
@@ -2808,7 +2808,7 @@ async function saveEntry(type){
  if(!lines.length||lines.length!==entryDrafts[type].length){message(cfg.statusId,'Elegí un producto válido en cada fila antes de registrar.',true);return;}
  const date=$(cfg.dateId)?.value||'';if(!date){message(cfg.statusId,'Completá la fecha correspondiente antes de registrar.',true);return;}
  const client=cfg.clientId?$(cfg.clientId).value.trim():'';if(cfg.clientId&&!client){message(cfg.statusId,'Ingresá el cliente antes de registrar.',true);return;}
- if(type==='shipment'&&(!$('shipmentInvoice').value.trim()||!$('shipmentContainer').value.trim())){message(cfg.statusId,'Completá el número de factura y el container antes de registrar.',true);return;}
+ if(type==='shipment'){['shipmentInvoice','shipmentContainer'].forEach(id=>{if(!$(id).value.trim())$(id).value='Pendiente';});}
  const now=new Date().toISOString();book[cfg.counterKey]=(Number(book[cfg.counterKey])||0)+1;
  const record={id:uid(),number:cfg.prefix+'-'+String(book[cfg.counterKey]).padStart(5,'0'),operation:cfg.operation,client,date,estimatedDate:date,label:type==='shipment'?($('shipmentLabel').value.trim()):'',...(type==='shipment'?{invoiceNumber:$('shipmentInvoice').value.trim(),container:$('shipmentContainer').value.trim(),instances:shipmentDefaultInstances()}:{}),createdAt:now,createdBy:currentUser?.email||'Usuario',lines};
  book[cfg.productsKey]=book[cfg.productsKey]||[];book[cfg.productsKey].push(record);
@@ -2964,8 +2964,8 @@ function renderShipmentRegistry(){
     <td><div class="ship-inst-actions">${doc?`<button type="button" class="secondary" data-inst-view="${ref}">Ver PDF</button>`:''}<label class="ship-file-btn">${doc?'Reemplazar PDF':'Subir PDF'}<input type="file" accept="application/pdf,.pdf" data-inst-file="${ref}" hidden></label>${doc?`<button type="button" class="danger" data-inst-clear="${ref}">Quitar factura</button>`:''}${inst.custom?`<button type="button" class="danger" data-inst-remove="${ref}">Eliminar instancia</button>`:''}</div></td></tr>`;
   }).join('');
   return `<article class="ship-record ${received?'is-received':''}" data-ship="${rid}">
-   <div class="ship-head"><div><h3>${esc(rec.number||'Embarque')}${rec.label?' · '+esc(rec.label):''}<span class="ship-badge">${received?'Recibido':'Pendiente'}</span></h3>
-    <div class="ship-meta">N.º de factura: <strong>${esc(rec.invoiceNumber||'—')}</strong> · Container: <strong>${esc(rec.container||'—')}</strong> · Fecha estimada de ingreso: <strong>${esc(formatDateOnly(rec.date||rec.estimatedDate))}</strong> · Facturas cargadas: <strong>${loaded}/${instances.length}</strong></div>
+   <div class="ship-head"><div><h3>${esc(rec.number||'Embarque')} · ${esc(formatDateOnly(rec.date||rec.estimatedDate))}<span class="ship-badge">${received?'Recibido':'Pendiente'}</span></h3>
+    <div class="ship-meta">${rec.label?'Referencia: <strong>'+esc(rec.label)+'</strong> · ':''}N.º de factura: <strong>${esc(rec.invoiceNumber||'Pendiente')}</strong> · Container: <strong>${esc(rec.container||'Pendiente')}</strong> · Fecha estimada de ingreso: <strong>${esc(formatDateOnly(rec.date||rec.estimatedDate))}</strong> · Facturas cargadas: <strong>${loaded}/${instances.length}</strong></div>
     <div><small class="muted">Registrado: ${esc(formatRequestDate(rec.createdAt))}${rec.createdBy?' · '+esc(rec.createdBy):''}${rec.updatedAt?' · Última edición: '+esc(formatRequestDate(rec.updatedAt))+(rec.updatedBy?' · '+esc(rec.updatedBy):''):''}</small></div>
     <div style="margin-top:6px">${products||'<span class="muted">Sin productos</span>'}</div></div>
     <div>${receivedBox}</div></div>
@@ -3065,8 +3065,8 @@ async function shipmentSaveEdits(id,root,btn){
  const rec=shipmentFind(id);if(!rec||!root)return;
  if(!currentUser){shipmentSetMsg(id,'Tenés que iniciar sesión para editar embarques.',true);return;}
  const field=k=>root.querySelector(`[data-ship-field="${k}"]`)?.value.trim()||'';
- const invoiceNumber=field('invoiceNumber'),container=field('container'),date=field('date'),label=field('label');
- if(!invoiceNumber||!container||!date){shipmentSetMsg(id,'Completá N.º de factura, container y fecha estimada de ingreso.',true);return;}
+ const invoiceNumber=field('invoiceNumber')||'Pendiente',container=field('container')||'Pendiente',date=field('date'),label=field('label');
+ if(!date){shipmentSetMsg(id,'Completá la fecha estimada de ingreso.',true);return;}
  const draft=entryDrafts['se'+id]||[];
  const lines=draft.map(l=>({product:l.product,code:l.code||'',quantity:Math.max(1,Math.floor(Number(l.quantity)||1)),productKey:l.productKey})).filter(l=>l.product);
  if(!lines.length||lines.length!==draft.length){shipmentSetMsg(id,'Elegí un producto válido en cada fila de productos.',true);return;}
@@ -3402,6 +3402,7 @@ async function shipmentReadSupplierPdf(){
  const items=peParseSupplier(pages),head=peHeaderInfo(pages);
  // Fecha de la factura (C/I DATE) → Identificación / referencia; +3 meses → Fecha estimada de ingreso
  if(head.date){$('shipmentLabel').value=consFmtDate(head.date);$('shipmentDate').value=addMonthsISO(head.date,3);}
+ ['shipmentInvoice','shipmentContainer'].forEach(id=>{if(!$(id).value.trim())$(id).value='Pendiente';});
  // Productos: nombre del proveedor → nombre en español (diccionario) → producto y código del stock
  const auto=peSpanishMap(),catalog=catalogForEntry(),lines=[];let missing=0;
  items.forEach(it=>{
@@ -3419,7 +3420,7 @@ async function shipmentReadSupplierPdf(){
  const parts=[`Se leyeron ${items.length} producto(s) de la factura.`];
  if(head.date)parts.push(`C/I DATE: ${consFmtDate(head.date)} → fecha estimada de ingreso: ${consFmtDate(addMonthsISO(head.date,3))}.`);else parts.push('No se encontró la fecha (C/I DATE): completala a mano.');
  if(missing)parts.push(`${missing} producto(s) no se encontraron en el stock: elegilos en la lista (están marcados en rojo).`);
- parts.push('Completá N.º de factura y container y tocá «Registrar embarque».');
+ parts.push('N.º de factura y container quedan como «Pendiente» si no los completás; se pueden cambiar ahora o después. Tocá «Registrar embarque».');
  message('shipmentPdfStatus',parts.join(' '),!!missing||!head.date);
 }
 /* Al registrar el embarque: el PDF queda en la instancia «FC Proveedor» y la factura se registra en «Productos de embarques» */
