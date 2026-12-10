@@ -1804,20 +1804,51 @@ function salesLineSubtotal(l){return Math.round(numberValue(l.quantity)*numberVa
 function salesLineTotalIva(l){return Math.round(salesLineSubtotal(l)*(1+numberValue(l.ivaRate)/100)*100)/100;}
 function salesRecordTotal(r){const t=numberValue(r.invoiceTotal);return t>0?t:(r.items||[]).reduce((a,i)=>a+salesLineTotalIva(i),0);}
 function salesFormatCuit(v){const d=String(v||'').replace(/\D/g,'');return d.length===11?`${d.slice(0,2)}-${d.slice(2,10)}-${d.slice(10)}`:String(v||'');}
-/* Busca el producto en el listado de stock: primero por código, después por nombre exacto,
-   después por nombre contenido y por último por palabras en común. Así, si la factura no trae código,
-   se completa con el código registrado en el stock. */
+/* Busca el producto en el listado de stock: primero por código, después por nombre.
+   Las MEDIDAS deben coincidir exactamente (1.40 x 3.50 nunca se confunde con 1,40 x 3,00).
+   Si hay dos productos igual de parecidos, no elige ninguno: el usuario lo selecciona. */
+function salesNameNumbers(v){
+ return (norm(v).match(/\d+(?:[.,]\d+)?/g)||[]).map(n=>Number(n.replace(',','.'))).filter(n=>isFinite(n)).sort((a,b)=>a-b);
+}
+function salesSameNumbers(a,b){
+ if(a.length!==b.length)return false;
+ const eq=(x,y,f)=>x.every((n,i)=>Math.abs(n*f-y[i])<1e-6);
+ // también acepta la misma medida escrita en otra unidad (2050 x 850 = 2,05 x 0,85)
+ return eq(a,b,1)||eq(a,b,1000)||eq(b,a,1000)||eq(a,b,100)||eq(b,a,100);
+}
+const SALES_STOP=new Set(['de','del','la','el','los','las','para','con','y','en','x','por','a','mts','mt','m','mm','cm','metros','metro','u','un','unid','unidades']);
+function salesNameWords(v){return norm(v).replace(/\d+(?:[.,]\d+)?/g,' ').replace(/[^a-z0-9ñ ]/g,' ').split(/\s+/).filter(w=>w.length>1&&!SALES_STOP.has(w));}
+function salesNameKey(v){return salesNameWords(v).join(' ')+'|'+salesNameNumbers(v).join('x');}
 function salesMatchCatalog(code,desc){
- const catalog=salesProductRows();const d=norm(desc);
+ const catalog=salesProductRows();
  const byCode=code&&catalog.find(p=>p.code&&norm(p.code)===norm(code));if(byCode)return byCode;
- if(!d)return null;
- const exact=catalog.find(p=>norm(p.name)===d);if(exact)return exact;
- const contained=catalog.filter(p=>p.name&&(d.includes(norm(p.name))||norm(p.name).includes(d))).sort((a,b)=>String(b.name).length-String(a.name).length)[0];if(contained)return contained;
- const STOP=new Set(['de','del','la','el','los','las','para','con','y','en','x','por','a']);
- const words=v=>norm(v).replace(/[^a-z0-9ñ ]/g,' ').split(/\s+/).filter(w=>w.length>1&&!STOP.has(w));
- const dw=new Set(words(desc));let best=null,bestScore=0;
- catalog.forEach(p=>{const pw=words(p.name);if(!pw.length)return;const common=pw.filter(w=>dw.has(w)).length;const score=common/Math.max(pw.length,dw.size);if(common>=2&&score>bestScore){best=p;bestScore=score;}});
- return bestScore>=0.6?best:null;
+ if(!norm(desc))return null;
+ const key=salesNameKey(desc);
+ const exact=catalog.filter(p=>p.name&&salesNameKey(p.name)===key);
+ if(exact.length===1)return exact[0];
+ if(exact.length>1)return null; // dos productos con el mismo nombre y medida: que elija el usuario
+ const dn=salesNameNumbers(desc),dw=new Set(salesNameWords(desc));
+ const scored=[];
+ catalog.forEach(p=>{
+  if(!p.name)return;
+  const pn=salesNameNumbers(p.name);
+  if(dn.length&&pn.length&&!salesSameNumbers(dn,pn))return; // medidas distintas: nunca es el mismo producto
+  const pw=salesNameWords(p.name);if(!pw.length||!dw.size)return;
+  const common=pw.filter(w=>dw.has(w)).length;if(!common)return;
+  let score=common/Math.max(pw.length,dw.size);
+  if(dn.length&&pn.length)score+=0.25;          // medidas iguales
+  else if(dn.length||pn.length)score-=0.25;    // una tiene medidas y la otra no
+  scored.push({p,score});
+ });
+ scored.sort((a,b)=>b.score-a.score);
+ const best=scored[0];if(!best||best.score<0.6)return null;
+ if(scored[1]&&Math.abs(scored[1].score-best.score)<0.01&&scored[1].p.code!==best.p.code)return null; // empate: que elija el usuario
+ return best.p;
+}
+/* ¿Las medidas del producto elegido coinciden con las de la factura? */
+function salesMeasuresMismatch(invoiceDesc,productName){
+ const a=salesNameNumbers(invoiceDesc),b=salesNameNumbers(productName);
+ return a.length>0&&b.length>0&&!salesSameNumbers(a,b);
 }
 /* Lectura de facturas electrónicas (formato AFIP/ARCA): comprobante, cliente, productos e importe total */
 function salesParseAfip(text){
@@ -1901,12 +1932,12 @@ function salesParseInvoiceText(raw){
    const row=ln.match(/^([A-Z0-9][A-Z0-9-]{1,})\s+(.+?)\s+([\d.,]+)\s+(\d+(?:[.,]\d+)?)$/i);
    if(row){
      const code=row[1].trim(),desc=row[2].trim(),price=numberValue(row[3]),qty=numberValue(row[4]);
-     const match=catalog.find(p=>p.code&&norm(p.code)===norm(code))||catalog.find(p=>norm(p.name)===norm(desc));
+     const match=salesMatchCatalog(code,desc);
      parsed.push(salesNewLine({product:match?.name||desc,code:match?.code||code,quantity:qty,unitPrice:price}));used.add(ln);continue;
    }
    const alt=ln.match(/^(.+?)\s+(\d+(?:[.,]\d+)?)\s+\$?\s*([\d.,]+)\s+\$?\s*([\d.,]+)$/);
    if(alt&&!used.has(ln)){
-     const desc=alt[1].trim();const match=catalog.find(p=>norm(p.name)===norm(desc)||norm(desc).includes(norm(p.name)));
+     const desc=alt[1].trim();const match=salesMatchCatalog('',desc);
      parsed.push(salesNewLine({product:match?.name||desc,code:match?.code||'',quantity:numberValue(alt[2]),unitPrice:numberValue(alt[3])}));used.add(ln);
    }
  }
@@ -1969,7 +2000,7 @@ function renderSalesLines(){
  const catalog = buildRequestCatalog();
  box.innerHTML='<table class="request-lines"><thead><tr><th>Producto vendido</th><th>Código</th><th>Cantidad / Demanda</th><th>U. medida</th><th>Precio unit.</th><th>% Bonif.</th><th>Subtotal</th><th>Alícuota IVA (%)</th><th>Subtotal c/IVA</th><th></th></tr></thead><tbody>'+salesDraftLines.map(l=>{
    const selected = catalog.find(p => (l.code && norm(p.code)===norm(l.code)) || (!l.code && norm(p.name)===norm(l.product)));
-   const invoiceNote=(l.invoiceDescription&&norm(l.invoiceDescription)!==norm(selected?.name||'')?`<small class="muted">En la factura: ${esc(l.invoiceDescription)}</small>`:'')+(!selected&&(l.invoiceDescription||l.product)?'<small class="status error">No se encontró en el listado de stock: elegí el producto para completar el código.</small>':'');
+   const invoiceNote=(l.invoiceDescription&&norm(l.invoiceDescription)!==norm(selected?.name||'')?`<small class="muted">En la factura: ${esc(l.invoiceDescription)}</small>`:'')+(!selected&&(l.invoiceDescription||l.product)?'<small class="status error">No se encontró en el listado de stock: elegí el producto para completar el código.</small>':'')+(selected&&l.invoiceDescription&&salesMeasuresMismatch(l.invoiceDescription,selected.name)?`<small class="status error">Atención: las medidas de «${esc(selected.name)}» no coinciden con la factura («${esc(l.invoiceDescription)}»).</small>`:'');
    return `<tr><td><select data-sales-product="${l.id}" aria-label="Elegir producto"><option value="">— Elegir producto —</option>${catalog.map(p=>`<option value="${esc(p.key)}" ${(selected?.key===p.key)?'selected':''}>${esc(p.name)}</option>`).join('')}</select>${invoiceNote}</td><td><input data-sales-code="${l.id}" value="${esc(selected?.code||l.code)}" readonly placeholder="Código automático"></td><td><input type="number" min="1" step="1" data-sales-qty="${l.id}" value="${l.quantity}"></td><td><input data-sales-unit="${l.id}" value="${esc(l.unit||'')}" style="min-width:90px"></td><td><input type="number" min="0" step="0.01" data-sales-price="${l.id}" value="${l.unitPrice}"></td><td><input type="number" min="0" max="100" step="0.01" data-sales-bonif="${l.id}" value="${numberValue(l.bonif)}" style="max-width:90px"></td><td><strong>${salesMoney(salesLineSubtotal(l))}</strong></td><td><input type="number" min="0" step="0.01" data-sales-iva="${l.id}" value="${numberValue(l.ivaRate)}" style="max-width:90px"></td><td><strong>${salesMoney(salesLineTotalIva(l))}</strong></td><td><button type="button" class="danger" data-sales-remove="${l.id}">Quitar</button></td></tr>`;
  }).join('')+'</tbody></table>';
  const find=id=>salesDraftLines.find(x=>x.id===id);
@@ -3197,7 +3228,7 @@ function peDictMatch(name){
  let best=null,bestScore=0;
  dict.forEach(e=>{
   const paren=(String(e.es).match(/\(([^)]+)\)/g)||[]).join(' ');
-  [e.en,paren].forEach(src=>{const et=peTokens(src);if(!et.length)return;const common=et.filter(w=>nt.has(w)).length;if(!common)return;const score=common/Math.max(et.length,nt.size);if(score>bestScore){bestScore=score;best=e;}});
+  [e.en,paren].forEach(src=>{if(salesMeasuresMismatch(name,src))return;const et=peTokens(src);if(!et.length)return;const common=et.filter(w=>nt.has(w)).length;if(!common)return;const score=common/Math.max(et.length,nt.size);if(score>bestScore){bestScore=score;best=e;}});
  });
  return bestScore>=0.5?{es:best.es,src:'dict-approx',options:[best.es]}:null;
 }
