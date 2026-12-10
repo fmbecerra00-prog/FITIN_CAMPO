@@ -393,7 +393,7 @@ footer {text-align:center;color:var(--muted);padding:22px}
     <div class="panel">
       <h2>Productos en Consignación</h2>
       <p class="muted">Cargá los productos, el cliente y la fecha prevista de entrega. La operación queda identificada automáticamente como “Productos en consignación”.</p>
-      <div class="form-grid"><div><label for="consClient">Cliente</label><input id="consClient" placeholder="Nombre del cliente"></div><div><label for="consDate">Fecha de entrega</label><input id="consDate" type="date"></div></div>
+      <div class="form-grid"><div><label for="consClient">Cliente</label><input id="consClient" placeholder="Cliente"></div><div><label for="consDate">Fecha de entrega</label><input id="consDate" type="date"></div></div>
       <div class="toolbar"><button type="button" id="consAddLine">Agregar producto</button><button type="button" class="secondary" id="consNewProduct">Crear producto y código</button><button type="button" id="consSave">Registrar consignación</button></div>
       <div id="consLines" class="table-wrap"></div><p id="consStatus" class="status"></p>
     </div><div class="panel"><h2>Consignaciones registradas</h2><div id="consTable" class="table-wrap"></div></div>
@@ -406,7 +406,7 @@ footer {text-align:center;color:var(--muted);padding:22px}
   <section id="pedidosTab" class="hidden">
     <div class="panel">
       <h2>Pedidos de fabricación</h2><p class="muted">Elegí productos del desplegable o creá un producto nuevo con su código. La operación se registra como “Pedido de fabricación”.</p>
-      <div class="form-grid"><div><label for="pedidoClient">Cliente</label><input id="pedidoClient" placeholder="Nombre del cliente"></div><div><label for="pedidoDate">Fecha del pedido</label><input id="pedidoDate" type="date"></div></div>
+      <div class="form-grid"><div><label for="pedidoClient">Cliente</label><input id="pedidoClient" placeholder="Cliente"></div><div><label for="pedidoDate">Fecha del pedido</label><input id="pedidoDate" type="date"></div></div>
       <div class="toolbar"><button type="button" id="pedidoAddLine">Agregar producto</button><button type="button" class="secondary" id="pedidoNewProduct">Crear producto y código</button><button type="button" id="pedidoSave">Registrar pedido</button></div>
       <div id="pedidoLines" class="table-wrap"></div><p id="pedidoStatus" class="status"></p>
     </div><div class="panel"><h2>Pedidos registrados</h2><div id="pedidoTable" class="table-wrap"></div></div>
@@ -415,7 +415,7 @@ footer {text-align:center;color:var(--muted);padding:22px}
     <div class="panel"><h2>Calendario de ingresos de mercadería</h2><p class="muted">Visualizá las fechas estimadas y los ingresos confirmados. Seleccioná un día para ver sus embarques.</p><div id="shipmentCalendar" class="shipment-calendar"></div></div><div class="panel"><h2>Próximos embarques</h2><p class="muted">Avisos calculados automáticamente a partir de la fecha estimada de ingreso.</p><div id="shipmentCards" class="shipment-cards"></div></div>
     <div class="panel"><h2>Registrar embarque</h2><p class="muted">La fecha y hora de registro se asignan automáticamente al guardar.</p>
       <div class="form-grid"><div><label for="shipmentPdf">Factura del proveedor (PDF)</label><input id="shipmentPdf" type="file" accept="application/pdf,.pdf"><small class="muted">Opcional. Completa la referencia (C/I DATE), la fecha estimada (+3 meses) y los productos.</small></div></div><div class="toolbar"><button type="button" class="secondary" id="shipmentReadPdf">Leer PDF</button></div><p id="shipmentPdfStatus" class="status"></p>
-<div class="form-grid"><div><label for="shipmentInvoice">N.º de factura</label><input id="shipmentInvoice" placeholder="Si queda vacío: Pendiente"></div><div><label for="shipmentContainer">Container</label><input id="shipmentContainer" placeholder="Si queda vacío: Pendiente"></div><div><label for="shipmentDate">Fecha estimada de ingreso</label><input id="shipmentDate" type="date"></div><div><label for="shipmentLabel">Identificación / referencia (opcional)</label><input id="shipmentLabel" placeholder="Ej. 3er contenedor"></div></div><p class="muted">Al registrarlo se crean las instancias de facturación (FC Proveedor, Transporte marítimo, Comex aduana, ARCA, Honorarios del despachante y Transporte interno). Las facturas se cargan después, desde «Embarques registrados».</p>
+<div class="form-grid"><div><label for="shipmentInvoice">N.º de factura</label><input id="shipmentInvoice" placeholder="N.º de factura"></div><div><label for="shipmentContainer">Container</label><input id="shipmentContainer" placeholder="Container"></div><div><label for="shipmentDate">Fecha estimada de ingreso</label><input id="shipmentDate" type="date"></div><div><label for="shipmentLabel">Identificación / referencia (opcional)</label><input id="shipmentLabel" placeholder="Identificación / referencia (opcional)"></div></div><p class="muted">Si N.º de factura o Container quedan vacíos, se registran como «Pendiente» y se pueden cambiar después. Al registrarlo se crean las instancias de facturación (FC Proveedor, Transporte marítimo, Comex aduana, ARCA, Honorarios del despachante y Transporte interno). Las facturas se cargan después, desde «Embarques registrados».</p>
       <div class="toolbar"><button type="button" id="shipmentAddLine">Agregar producto</button><button type="button" class="secondary" id="shipmentNewProduct">Crear producto y código</button><button type="button" id="shipmentSave">Registrar embarque</button></div>
       <div id="shipmentLines" class="table-wrap"></div><p id="shipmentStatus" class="status"></p>
     </div><div class="panel"><h2>Embarques registrados</h2><p class="muted">Cada embarque queda abierto: podés editar sus datos y productos, y cargar la factura de cada instancia. Al subir un PDF se lee automáticamente la fecha de la factura.</p><div id="shipmentTable"></div></div>
@@ -501,15 +501,15 @@ footer {text-align:center;color:var(--muted);padding:22px}
       <p class="muted">Subí el PDF de la factura. FITIN CAMPO intentará leer sus datos y productos; revisá y corregí los campos antes de registrar la venta.</p>
       <div class="sales-grid">
         <div><label for="salesInvoicePdf">Factura en PDF</label><input id="salesInvoicePdf" type="file" accept="application/pdf,.pdf"><small>Se conserva en un almacenamiento privado de Supabase.</small></div>
-        <div><label for="salesPos">Punto de venta</label><input id="salesPos" inputmode="numeric" placeholder="00004"></div>
-        <div><label for="salesCompNro">Comp. Nro</label><input id="salesCompNro" inputmode="numeric" placeholder="00000065"></div>
+        <div><label for="salesPos">Punto de venta</label><input id="salesPos" inputmode="numeric" placeholder="Punto de venta"></div>
+        <div><label for="salesCompNro">Comp. Nro</label><input id="salesCompNro" inputmode="numeric" placeholder="Comp. Nro"></div>
         <div><label for="salesInvoiceDate">Fecha de emisión</label><input id="salesInvoiceDate" type="date"></div>
-        <div><label for="salesCuit">CUIT del cliente</label><input id="salesCuit" inputmode="numeric" placeholder="20265503110"></div>
-        <div><label for="salesClient">Apellido y Nombre / Razón Social</label><input id="salesClient" placeholder="Cliente de la factura"></div>
-        <div><label for="salesIvaCond">Condición frente al IVA</label><input id="salesIvaCond" placeholder="Responsable Monotributo"></div>
-        <div><label for="salesAddress">Domicilio comercial</label><input id="salesAddress" placeholder="Calle, número, localidad"></div>
-        <div><label for="salesSaleCond">Condición de venta</label><input id="salesSaleCond" placeholder="Contado"></div>
-        <div><label for="salesInvoiceTotal">Importe total ($)</label><input id="salesInvoiceTotal" type="number" min="0" step="0.01" placeholder="292820,00"></div>
+        <div><label for="salesCuit">CUIT del cliente</label><input id="salesCuit" inputmode="numeric" placeholder="CUIT del cliente"></div>
+        <div><label for="salesClient">Apellido y Nombre / Razón Social</label><input id="salesClient" placeholder="Apellido y Nombre / Razón Social"></div>
+        <div><label for="salesIvaCond">Condición frente al IVA</label><input id="salesIvaCond" placeholder="Condición frente al IVA"></div>
+        <div><label for="salesAddress">Domicilio comercial</label><input id="salesAddress" placeholder="Domicilio comercial"></div>
+        <div><label for="salesSaleCond">Condición de venta</label><input id="salesSaleCond" placeholder="Condición de venta"></div>
+        <div><label for="salesInvoiceTotal">Importe total ($)</label><input id="salesInvoiceTotal" type="number" min="0" step="0.01" placeholder="Importe total ($)"></div>
       </div>
       <p id="salesPdfStatus" class="status" aria-live="polite"></p>
       <details><summary>Texto leído del PDF (para revisar)</summary><div id="salesPdfText" class="sales-text-preview">Todavía no se cargó una factura.</div></details>
@@ -2280,7 +2280,10 @@ $("downloadInventoryPdfBtn").onclick=()=>{
   document.getElementById("inventoryLandscapeStyle")?.remove();
   document.head.appendChild(printStyle);
   document.body.classList.add("print-inventory");
-  const cleanup=()=>{document.body.classList.remove("print-inventory");printStyle.remove();};
+  // Nombre del archivo PDF: AAAA_MM_DD_INVENTARIO_FITIN CAMPO (fecha del día de descarga)
+  const prevTitle=document.title;const today=new Date();
+  document.title=`${today.getFullYear()}_${String(today.getMonth()+1).padStart(2,"0")}_${String(today.getDate()).padStart(2,"0")}_INVENTARIO_FITIN CAMPO`;
+  const cleanup=()=>{document.body.classList.remove("print-inventory");printStyle.remove();document.title=prevTitle;};
   window.addEventListener("afterprint",cleanup,{once:true});
   window.print();
   setTimeout(cleanup,1500);
